@@ -37,8 +37,10 @@ first in document order. Repeated keys or aliases on one line are invalid.
 - `@ai:setup` and `@ai:cmd` take a JSON object followed by `@ai:end`. The
   object is available as `data` for plugins. The executor has no built-in
   handlers for these blocks.
-- Backtick and tilde fences and `<!--ai-ignore ... ai-ignore-->` comments
-  shield their contents from instruction processing.
+- Backtick and tilde fences, lines indented by four or more columns, and
+  `<!--ai-ignore ... ai-ignore-->` comments shield examples from processing.
+  Fence delimiters allow up to three leading spaces. Ignore markers inside
+  quoted directive values are literal text.
 - Malformed directives and undefined commands produce line-numbered logging
   warnings and remain in the Markdown. Unclosed blocks shield the rest of the
   document. Parsing itself writes no files.

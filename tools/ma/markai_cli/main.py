@@ -34,6 +34,11 @@ class MarkAIPreprocessor(Preprocessor):
     """Adapt shared parser results to the existing Markdown node API."""
 
     def run(self, lines):
+        # Markdown splits on LF before this hook. Match universal newline
+        # handling in the file reader without expanding tabs in quoted values.
+        if any("\r" in line for line in lines):
+            source = "\n".join(lines).replace("\r\n", "\n").replace("\r", "\n")
+            lines = source.split("\n")
         instructions, remaining = parse_document(lines)
         self.md.markai_instructions = [
             InstructionNode(

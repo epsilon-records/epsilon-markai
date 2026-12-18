@@ -11,6 +11,8 @@ _ATTRIBUTE = re.compile(r'\s+([\w-]+)\s*=\s*"([^"]*)"')
 _INCLUDE = re.compile(r'include\s*=\s*"([^"]+\.ma)"')
 _BLOCK = re.compile(r"(def|define|setup|cmd)\b(.*)")
 _FENCE = re.compile(r"`{3,}(?=[^`]*$)|~{3,}")
+_CODE_INDENT = re.compile(r" {4}| {0,3}\t")
+_QUOTED_VALUE = re.compile(r'"[^"]*"')
 _IGNORE_MARKER = re.compile(r"<!--ai-ignore|ai-ignore-->")
 
 
@@ -47,18 +49,25 @@ def _directives(lines):
     fence = None
     ignoring = False
     for index, line in enumerate(lines):
+        # Four columns of indentation also disqualify a closing fence.
+        if not ignoring and _CODE_INDENT.match(line):
+            continue
         text = line.strip()
         if fence:
             if len(text) >= len(fence) and not text.strip(fence[0]):
                 fence = None
         elif not ignoring and (opener := _FENCE.match(text)):
             fence = opener[0]
-        elif ignoring or "<!--ai-ignore" in text:
-            # A comment can close and another can open on the same line.
-            for marker in _IGNORE_MARKER.finditer(text):
-                ignoring = marker[0] == "<!--ai-ignore"
-        elif text.startswith("@ai:") or text == "@endai":
-            yield index, text
+        else:
+            # Attribute values are data, even when they contain comment markers.
+            directive = text.startswith("@ai:")
+            visible = _QUOTED_VALUE.sub(" ", text) if directive else text
+            if ignoring or "<!--ai-ignore" in visible:
+                # A comment can close and another can open on the same line.
+                for marker in _IGNORE_MARKER.finditer(visible):
+                    ignoring = marker[0] == "<!--ai-ignore"
+            elif directive or text == "@endai":
+                yield index, text
 
 
 def _block_end(directives):

@@ -14,7 +14,7 @@ SYNC = '@ai:def /sync auto="true"\n@ai:end\n'
 
 def parse_both(path):
     instructions = core.parse_markai_file(path)
-    source = path.read_text(encoding="utf-8")
+    source = path.read_bytes().decode("utf-8")
     remaining = MarkAIPreprocessor(Markdown()).run(source.splitlines())
     md = Markdown(extensions=[MarkAIExtension()])
     md.convert(source)
@@ -185,8 +185,10 @@ def test_line_parser_recognizes_syntax_without_document_context():
         assert core.parse_instruction_line(line) is None
 
 
-def test_literal_tabs_survive_markdown_conversion(document):
-    document.write_text(SYNC + '@ai: /sync label="two\twords"')
+@pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+def test_literal_tabs_survive_markdown_conversion(document, newline):
+    source = SYNC + '@ai: /sync label="two\twords"'
+    document.write_bytes(source.replace("\n", newline).encode("utf-8"))
     instructions, remaining = parse_both(document)
     assert remaining == []
     assert instructions[0]["attributes"]["label"] == "two\twords"
@@ -200,3 +202,53 @@ def test_inline_backticks_do_not_start_a_fence(document):
     assert remaining == [prose]
     assert instructions == [{"command": "/sync", "attributes": {"auto": "true"}}]
     assert not Path(".markai").exists()
+
+
+def test_quoted_ignore_marker_is_data(document, monkeypatch):
+    document.write_text(
+        '@ai:def /show label="<!--ai-ignore"\n@ai:end\n'
+        '@ai: /show value="a <!--ai-ignore b"\n'
+        + SYNC + '@ai: /sync\n'
+    )
+    instructions, remaining = parse_both(document)
+    assert remaining == []
+    assert instructions == [
+        {"command": "/show", "attributes": {"label": "<!--ai-ignore", "value": "a <!--ai-ignore b"}},
+        {"command": "/sync", "attributes": {"auto": "true"}},
+    ]
+    calls = []
+    monkeypatch.setattr(core, "execute_instruction", calls.append)
+    run_cli(document)
+    assert calls == instructions
+
+
+@pytest.mark.parametrize("indent", ["    ", "\t", "  \t"])
+def test_indented_code_does_not_define_or_invoke_commands(document, indent):
+    example = "\n".join(indent + line for line in (SYNC + "@ai: /sync").splitlines())
+    source = example + "\n\n@ai: /sync"
+    document.write_text(source)
+    assert parse_both(document) == ([], source.splitlines())
+    html = Markdown(extensions=[MarkAIExtension()]).convert(source)
+    assert "<pre><code>@ai:def /sync" in html
+    assert "@ai:end\n@ai: /sync" in html
+    run_cli(document)
+    assert not Path(".markai").exists()
+
+
+@pytest.mark.parametrize("fence", ["```", "~~~"])
+def test_indented_fence_cannot_expose_an_example(document, fence):
+    example = f"{fence}\n    {fence}\n@ai: /sync\n{fence}"
+    document.write_text(SYNC + example)
+    assert parse_both(document) == ([], example.splitlines())
+    html = Markdown(extensions=[MarkAIExtension(), "fenced_code"]).convert(SYNC + example)
+    assert f"<pre><code>    {fence}\n@ai: /sync" in html
+    run_cli(document)
+    assert not Path(".markai").exists()
+
+
+def test_three_space_fence_closer_allows_following_command(document):
+    example = "```\n@ai: /sync\n   ```"
+    document.write_text(SYNC + example + "\n@ai: /sync")
+    instructions, remaining = parse_both(document)
+    assert remaining == example.splitlines()
+    assert instructions == [{"command": "/sync", "attributes": {"auto": "true"}}]
