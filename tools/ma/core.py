@@ -1,49 +1,22 @@
-import re
 import logging
 from pathlib import Path
 from datetime import datetime
+from ma.parser import parse_document, parse_instruction_line
 from ma.plugins import PluginManager
 
 plugin_manager = PluginManager()  # Global instance for plugin management
 
-def parse_instruction_line(line: str):
-    """
-    Parse a line starting with '@ai:' into a command and its attributes.
-    
-    Returns:
-        A dictionary with "command" and "attributes", or None if the line does not
-        contain a valid MarkAI instruction.
-    """
-    if not line.strip().startswith("@ai:"):
-        return None
-    content = line.strip()[4:].strip()  # Remove the '@ai:' prefix
-    if not content:
-        return None
-
-    # The first token (which may start with a slash) is the command.
-    tokens = content.split()
-    command = tokens[0]
-
-    # Use regex to extract key="value" attribute pairs.
-    attr_pattern = re.compile(r'(\w+)\s*=\s*"([^"]*)"')
-    attributes = {match.group(1): match.group(2) for match in attr_pattern.finditer(content)}
-    
-    return {"command": command, "attributes": attributes}
 
 def parse_markai_file(file_path: Path):
-    """
-    Parse a MarkAI-enhanced file and return a list of instructions.
-    """
-    instructions = []
+    """Parse a complete document before offering any instructions for execution."""
     try:
-        with file_path.open("r", encoding="utf-8") as f:
-            for line in f:
-                instr = parse_instruction_line(line)
-                if instr:
-                    instructions.append(instr)
-    except Exception as e:
-        logging.error(f"Error reading {file_path}: {e}")
-    return instructions
+        with file_path.open(encoding="utf-8") as source:
+            instructions, _ = parse_document(source)
+            return instructions
+    except (OSError, UnicodeError) as error:
+        logging.error("Error reading %s: %s", file_path, error)
+        return []
+
 
 def execute_instruction(instr: dict):
     """
@@ -62,7 +35,7 @@ def execute_instruction(instr: dict):
         last_sync_file.write_text(f"Last sync: {timestamp}\n", encoding="utf-8")
         logging.info(f"Sync performed at {timestamp}")
     elif command == "/update_model":
-        if attributes.get("locked") == "true":
+        if attributes.get("locked", attributes.get("lock")) == "true":
             logging.info("Executing locked update model command (immutable).")
         else:
             logging.info("Updating model.")
@@ -86,8 +59,14 @@ def process_instructions(instructions: list):
     instructions = plugin_manager.execute_pre_process(instructions)
 
     # Separate preempt and normal instructions.
-    preempt_instructions = [instr for instr in instructions if instr.get("attributes", {}).get("preempt") == "true"]
-    normal_instructions = [instr for instr in instructions if instr.get("attributes", {}).get("preempt") != "true"]
+    preempt_instructions = []
+    normal_instructions = []
+    for instr in instructions:
+        attrs = instr.get("attributes", {})
+        if attrs.get("preempt", attrs.get("prio")) == "true":
+            preempt_instructions.append(instr)
+        else:
+            normal_instructions.append(instr)
 
     for instr in preempt_instructions:
         # Allow plugins to hook into each instruction.
