@@ -56,8 +56,8 @@ class MarkAIExtension(Extension):
     def extendMarkdown(self, md):
         md.registerExtension(self)
         preprocessor = MarkAIPreprocessor(md)
-        # Register the preprocessor at a priority that runs early.
-        md.preprocessors.register(preprocessor, "markai_preprocessor", 27)
+        # Parse quoted tabs before NormalizeWhitespace (priority 30) expands them.
+        md.preprocessors.register(preprocessor, "markai_preprocessor", 31)
 
 def makeExtension(**kwargs):
     return MarkAIExtension(**kwargs)

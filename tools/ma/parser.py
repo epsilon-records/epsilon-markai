@@ -10,7 +10,8 @@ _COMMAND = re.compile(r"/[\w-]+")
 _ATTRIBUTE = re.compile(r'\s+([\w-]+)\s*=\s*"([^"]*)"')
 _INCLUDE = re.compile(r'include\s*=\s*"([^"]+\.ma)"')
 _BLOCK = re.compile(r"(def|define|setup|cmd)\b(.*)")
-_FENCE = re.compile(r"`{3,}|~{3,}")
+_FENCE = re.compile(r"`{3,}(?=[^`]*$)|~{3,}")
+_IGNORE_MARKER = re.compile(r"<!--ai-ignore|ai-ignore-->")
 
 
 def _command(text: str):
@@ -50,12 +51,12 @@ def _directives(lines):
         if fence:
             if len(text) >= len(fence) and not text.strip(fence[0]):
                 fence = None
-        elif ignoring:
-            ignoring = "ai-ignore-->" not in text
-        elif opener := _FENCE.match(text):
+        elif not ignoring and (opener := _FENCE.match(text)):
             fence = opener[0]
-        elif "<!--ai-ignore" in text:
-            ignoring = "ai-ignore-->" not in text.partition("<!--ai-ignore")[2]
+        elif ignoring or "<!--ai-ignore" in text:
+            # A comment can close and another can open on the same line.
+            for marker in _IGNORE_MARKER.finditer(text):
+                ignoring = marker[0] == "<!--ai-ignore"
         elif text.startswith("@ai:") or text == "@endai":
             yield index, text
 
@@ -132,7 +133,7 @@ def parse_document(source: Iterable[str]):
             else:
                 try:
                     data = json.loads("\n".join(lines[start + 1:end]))
-                except json.JSONDecodeError:
+                except (ValueError, RecursionError):
                     logging.warning("Line %d: invalid JSON", start + 1)
                     continue
                 if args or not isinstance(data, dict):

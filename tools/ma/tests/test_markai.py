@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 
 import pytest
@@ -13,9 +14,10 @@ SYNC = '@ai:def /sync auto="true"\n@ai:end\n'
 
 def parse_both(path):
     instructions = core.parse_markai_file(path)
-    md = Markdown()
-    lines = path.read_text(encoding="utf-8").splitlines()
-    remaining = MarkAIPreprocessor(md).run(lines)
+    source = path.read_text(encoding="utf-8")
+    remaining = MarkAIPreprocessor(Markdown()).run(source.splitlines())
+    md = Markdown(extensions=[MarkAIExtension()])
+    md.convert(source)
     converted = []
     for node in md.markai_instructions:
         item = {
@@ -95,6 +97,8 @@ def test_include_and_structured_blocks(document):
     "~~~text\n@ai: /sync\n~~~~",
     "```\n@ai: /sync",
     "<!--ai-ignore\n@ai: /sync\nai-ignore-->",
+    "<!--ai-ignore first ai-ignore--> <!--ai-ignore\n@ai: /sync\nai-ignore-->",
+    "<!--ai-ignore\nai-ignore--> <!--ai-ignore\n@ai: /sync\nai-ignore-->",
     "@ai: /sync extra",
     '@ai: /sync auto="unterminated',
     '@ai: /sync a="1" a="2"',
@@ -143,13 +147,27 @@ def test_cli_version():
     assert result.exit_code == 0
     assert "MarkAI Reference Implementation v1.0" in result.output
 
-def test_recovery_after_invalid_block(document, caplog):
-    bad = "@ai:cmd\nnot JSON\n@ai:end"
+
+@pytest.mark.parametrize("payload", [
+    "not JSON",
+    '{"deep":' * 10_000 + "0" + "}" * 10_000,
+    pytest.param(
+        '{"large":' + "9" * (sys.get_int_max_str_digits() + 1) + "}",
+        marks=pytest.mark.skipif(not sys.get_int_max_str_digits(), reason="integer limit disabled"),
+    ),
+], ids=["invalid", "too-deep", "oversized-integer"])
+def test_recovery_after_invalid_block(document, caplog, payload, monkeypatch):
+    bad = f"@ai:cmd\n{payload}\n@ai:end"
     document.write_text(SYNC + bad + "\n@ai: /sync")
     instructions, remaining = parse_both(document)
     assert remaining == bad.splitlines()
     assert "Line 3: invalid JSON" in caplog.text
     assert instructions == [{"command": "/sync", "attributes": {"auto": "true"}}]
+    calls = []
+    monkeypatch.setattr(core, "execute_instruction", calls.append)
+    run_cli(document)
+    assert calls == instructions
+    assert not Path(".markai").exists()
 
 
 def test_fenced_end_does_not_expose_definition_body(document):
@@ -165,3 +183,20 @@ def test_line_parser_recognizes_syntax_without_document_context():
     }
     for line in ("@ai:def /sync", "@ai:end", "@endai", "@ai: /sync\n@ai: /other"):
         assert core.parse_instruction_line(line) is None
+
+
+def test_literal_tabs_survive_markdown_conversion(document):
+    document.write_text(SYNC + '@ai: /sync label="two\twords"')
+    instructions, remaining = parse_both(document)
+    assert remaining == []
+    assert instructions[0]["attributes"]["label"] == "two\twords"
+    assert not Path(".markai").exists()
+
+
+def test_inline_backticks_do_not_start_a_fence(document):
+    prose = "```/sync``` runs the sync"
+    document.write_text(SYNC + prose + "\n@ai: /sync")
+    instructions, remaining = parse_both(document)
+    assert remaining == [prose]
+    assert instructions == [{"command": "/sync", "attributes": {"auto": "true"}}]
+    assert not Path(".markai").exists()
