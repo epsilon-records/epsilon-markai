@@ -1,13 +1,11 @@
 import typer
-import re
 import logging
 import sys  # <-- Added for detecting command-line arguments.
 from pathlib import Path
-from datetime import datetime
 from markdown import Extension
 from markdown.preprocessors import Preprocessor
 
-# New import for core engine functions.
+from ma.parser import parse_document
 from ma.core import parse_markai_file, process_instructions
 
 app = typer.Typer()
@@ -16,9 +14,10 @@ app = typer.Typer()
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
 class InstructionNode:
-    def __init__(self, command, attributes):
+    def __init__(self, command, attributes, data=None):
         self.command = command
         self.attributes = attributes
+        self.data = data
 
     def __repr__(self):
         return f"InstructionNode(command={self.command}, attributes={self.attributes})"
@@ -32,58 +31,25 @@ class AttributeNode:
         return f"AttributeNode(key={self.key}, value={self.value})"
 
 class MarkAIPreprocessor(Preprocessor):
-    """
-    A Preprocessor that extracts MarkAI instructions from markdown lines.
-    
-    Instructions start with '@ai:' and end with '@endai'.
-    """
-    INSTRUCTION_START_PATTERN = re.compile(r'^@ai:\s*(.*)$')
-    INSTRUCTION_END_PATTERN = re.compile(r'^@endai\s*$')
+    """Adapt shared parser results to the existing Markdown node API."""
 
     def run(self, lines):
-        new_lines = []
-        instructions = []
-        in_instruction_block = False
-        instruction_text = []
+        # Markdown splits on LF before this hook. Match universal newline
+        # handling in the file reader without expanding tabs in quoted values.
+        if any("\r" in line for line in lines):
+            source = "\n".join(lines).replace("\r\n", "\n").replace("\r", "\n")
+            lines = source.split("\n")
+        instructions, remaining = parse_document(lines)
+        self.md.markai_instructions = [
+            InstructionNode(
+                item["command"],
+                [AttributeNode(k, v) for k, v in item["attributes"].items()],
+                item.get("data"),
+            )
+            for item in instructions
+        ]
+        return remaining
 
-        for line in lines:
-            if self.INSTRUCTION_START_PATTERN.match(line):
-                in_instruction_block = True
-                instruction_text.append(line)
-            elif self.INSTRUCTION_END_PATTERN.match(line):
-                if in_instruction_block:
-                    instruction_text.append(line)
-                    node = self._parse_instruction(instruction_text)
-                    if node:
-                        instructions.append(node)
-                    in_instruction_block = False
-                    instruction_text = []
-            elif in_instruction_block:
-                instruction_text.append(line)
-            else:
-                new_lines.append(line)
-
-        # Store extracted instructions on the Markdown instance for later use.
-        self.md.markai_instructions = instructions
-        return new_lines
-
-    def _parse_instruction(self, lines):
-        """
-        Parse the instruction text into an AST node.
-        
-        Assumes the first token is the command and subsequent tokens
-        may include key="value" pairs.
-        """
-        full_text = " ".join(lines)
-        tokens = full_text.split()
-        if len(tokens) < 2:
-            logging.error("Malformed instruction: Missing command.")
-            return None
-
-        command = tokens[1]
-        attr_pattern = re.compile(r'(\w+)\s*=\s*"([^"]*)"')
-        attributes = [AttributeNode(m.group(1), m.group(2)) for m in attr_pattern.finditer(full_text)]
-        return InstructionNode(command, attributes)
 
 class MarkAIExtension(Extension):
     """
@@ -95,14 +61,11 @@ class MarkAIExtension(Extension):
     def extendMarkdown(self, md):
         md.registerExtension(self)
         preprocessor = MarkAIPreprocessor(md)
-        # Register the preprocessor at a priority that runs early.
-        md.preprocessors.register(preprocessor, "markai_preprocessor", 27)
+        # Parse quoted tabs before NormalizeWhitespace (priority 30) expands them.
+        md.preprocessors.register(preprocessor, "markai_preprocessor", 31)
 
 def makeExtension(**kwargs):
     return MarkAIExtension(**kwargs)
-
-# NOTE: Removed core functions (parse_instruction_line, parse_markai_file, 
-# execute_instruction, process_instructions) since these have been moved to tools/ma/core.py.
 
 @app.command()
 def process(file: Path = typer.Argument(..., exists=True, readable=True, help="Path to the MarkAI file to process")):

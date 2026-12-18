@@ -1,81 +1,67 @@
 # MarkAI Reference Implementation
 
-This folder contains the reference implementation for the [MarkAI v1.0 Specification](../MarkAI_v1.0.md). The implementation is designed to process and execute AI instructions embedded in MarkAI-enhanced Markdown files. It serves as both a demonstration and a baseline for further integrations.
+The `ma process` command and the Python-Markdown extension share a
+[MarkAI v1.0](../../MARKAI_V1.0.md) document parser. Run
+`ma process examples/test.ma` from the repository root to try it. This example
+writes a timestamp to `.markai/LAST_SYNC.txt` in the working directory.
 
-## Overview
+## Commands and definitions
 
-MarkAI is a lightweight extension to Markdown that introduces a standardized syntax for AI automation. The reference implementation covers the following key features:
+```plaintext
+@ai:def /sync auto="true"
+@ai:end
 
-- **Structured AI directives:** Instructions begin with `@ai:`, followed by commands (e.g., `/sync`, `/format_json`).
-- **Immutable commands:** Commands marked with `locked="true"` cannot be modified.
-- **Preemptive execution:** Commands with `preempt="true"` are executed before all other instructions.
-- **File inclusion:** External rule files (ending with `.ma`) can be included to extend functionality.
-- **Human-readable comments:** Sections surrounded by `<!--ai-ignore ... ai-ignore-->` are ignored during AI processing.
+@ai: /sync label="daily report"
+```
 
-## Components
+A slash command needs an earlier, complete definition in the same document.
+Bare invocations in older files need a definition added above them. Single-line
+invocations need no terminator. The first valid definition wins. Definition
+bodies are opaque and never execute, even when they contain instructions or
+the definition has `auto="true"`.
 
-- **Command Processor:**  
-  An engine that identifies, parses, and executes MarkAI directives based on the order of appearance and priority flags.
+Use `@ai:def` and `@ai:end` for new documents. The parser also accepts
+`@ai:define` as used in [.markairules.ma](../../.markairules.ma) and the legacy
+`@endai` as a closing line for a definition, setup or cmd block. A stray
+terminator never becomes a command.
 
-- **Auto-Synchronization:**  
-  A mechanism to execute `/sync` commands at a minimum interval (e.g., every 5 minutes) and log sync data in `.markai/LAST_SYNC.txt`.
+Attributes use double-quoted strings. Invocation parameters supplement the
+definition. Definition values take precedence, including across `prio` and
+`preempt`, `lock` and `locked`, and `sec` and `security`. Priority commands run
+first in document order. Repeated keys or aliases on one line are invalid.
 
-- **Security & Compliance:**  
-  Immutable commands (e.g., those flagged with `locked="true"` or `security="ring0"`) are enforced by the system, ensuring that they remain unchanged during automated updates.
-  
-- **Error Logging:**  
-  Audit events and potential issues are logged into `.markai/ERRORS.txt` for debugging and compliance purposes.
+## Other directives
 
-## Getting Started
+- `@ai:include=".markairules.ma"` yields an include instruction. The example
+  executor logs the path without loading or running another file.
+- `@ai:setup` and `@ai:cmd` take a JSON object followed by `@ai:end`. The
+  object is available as `data` for plugins. The executor has no built-in
+  handlers for these blocks.
+- Backtick and tilde fences, lines indented by four or more columns, and
+  `<!--ai-ignore ... ai-ignore-->` comments shield examples from processing.
+  Fence delimiters allow up to three leading spaces. Ignore markers inside
+  quoted directive values are literal text.
+- Malformed directives and undefined commands produce line-numbered logging
+  warnings and remain in the Markdown. Unclosed blocks shield the rest of the
+  document. Parsing itself writes no files.
 
-1. **MarkAI Files:**  
-   Ensure that your MarkAI-enhanced documents include the `@ai:` directives as specified in the [MarkAI v1.0 Specification](../MarkAI_v1.0.md).
+## Python API and testing
 
-2. **Rule Files:**  
-   External rule files can be referenced using:
-   ```plaintext
-   @ai: include=".markairules.ma"
-   ```
-   For a successful inclusion, make sure your file follows the `.ma` naming convention.
+`ma.core.parse_instruction_line` checks standalone syntax only. Use
+`ma.core.parse_markai_file` for document validation and instruction dictionaries.
+`MarkAIExtension` stores equivalent `InstructionNode` objects on
+`md.markai_instructions` with a list of `AttributeNode` objects per instruction.
+Rendering removes recognized directives and complete valid blocks.
 
-3. **Execution Order:**  
-   - **Standard Commands:** Processed in the order they appear.  
-   - **Preemptive Commands:** Identified with `preempt="true"` and executed prior to standard commands.
+The reference executor demonstrates plugin hooks, ordering and timestamp
+writes. Automatic scheduling, sync throttling, security enforcement and
+persistent audit logs remain outside this implementation.
 
-4. **Command Examples:**
+Run the suite from the repository root in a fresh virtual environment with
+the Click version pinned in the lockfile.
 
-   - **Synchronize:**
-     ```plaintext
-     @ai: /sync auto="true"
-     ```
-   - **Immutable Update:**
-     ```plaintext
-     @ai: /update_model locked="true"
-     ```
-   - **Command with a human-readable comment:**
-     ```plaintext
-     @ai: /format_json
-     
-     <!--ai-ignore
-       Special formatting is applied here.
-     ai-ignore-->
-     ```
-
-## How It Works
-
-- **Parsing:**  
-  The implementation scans input files for directives starting with `@ai:` and categorizes commands according to their specified attributes.
-
-- **Execution:**  
-  Commands marked with `preempt="true"` are executed first, followed by the remaining commands in sequential order. Immutable commands are enforced to prevent unauthorized modifications.
-
-- **Logging & Sync:**  
-  Logging mechanisms track each `/sync` operation. The logs are useful for audit trails and ensuring that commands are processed following the minimum interval restrictions.
-
-## Contributing
-
-This reference implementation is a starting point for integrating MarkAI into more sophisticated systems. Contributions in tooling, error handling, and expanded directive support are welcome. Please refer to the [MarkAI v1.0 Specification](../MarkAI_v1.0.md) for detailed operational guidelines.
-
-## License
-
-The reference implementation is licensed under the MIT License. See the [MarkAI v1.0 Specification](../MarkAI_v1.0.md) for licensing details.
+```sh
+python -m venv .venv
+.venv/bin/python -m pip install -e . pytest click==8.1.8
+.venv/bin/python -m pytest -q
+```
