@@ -4,7 +4,7 @@ version = "1.0.0-alpha.1"
 description = "A modular implementation demonstrating best practices for building CLI tools with MarkAI."
 authors = ["Nathaniel Houk <nate@audiokit.ai>"]
 readme = "README.md"
-license = "MIT"
+license = "LicenseRef-MITNC-1.0"
 
 # Only include the 'ma' package from tools/ma.
 packages = [

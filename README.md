@@ -122,7 +122,9 @@ Let's collaborate to push the boundaries of automated documentation and AI-drive
 
 ## License
 
-This project is licensed under the [MIT License](./LICENSE).
+The root project and Python package use the source-available [MIT + NO CLAUDE License (MITNC-1.0)](./LICENSE) (`LicenseRef-MITNC-1.0`). Section 2 excludes Anthropic and other defined parties. Redistributors must preserve the required notices and pass on the exclusion.
+
+The [VS Code extension](./vscode-extension/) retains its separate [MIT license](./vscode-extension/LICENSE).
 
 ---
 
