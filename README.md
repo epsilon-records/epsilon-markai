@@ -71,7 +71,7 @@ Follow these simple steps to unlock the power of MarkAI:
 
 1. **Clone the Repository:**
     ```bash
-    git clone https://github.com/natehouk/markai.git
+    git clone https://github.com/epsilon-records/markai.git
     cd markai
     ```
 
@@ -132,7 +132,7 @@ This project is licensed under the [MIT License](./LICENSE).
 
 Special thanks to [John Gruber](https://daringfireball.net/), the visionary behind Markdown, whose work continues to inspire innovation and collaboration.
 
-- **GitHub:** [natehouk/markai](https://github.com/natehouk/markai)
+- **GitHub:** [epsilon-records/markai](https://github.com/epsilon-records/markai)
 - **Twitter:** [@natehouk](https://twitter.com/natehouk)
 - **Email:** [contact@example.com](mailto:contact@example.com)
 
