@@ -3,9 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MarkAI — AI instructions in Markdown</title>
-<meta name="description" content="Write Markdown with @ai: instructions. Explore parser examples and extract structured commands locally with MarkAI for Python.">
+<title>MarkAI — Write AI instructions in Markdown</title>
+<meta name="description" content="Use @ai: lines to write instructions alongside Markdown prose. Explore parser examples and extract structured commands locally with MarkAI for Python.">
 <link rel="canonical" href="https://markai.tools/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MarkAI">
+<meta property="og:url" content="https://markai.tools/">
+<meta property="og:title" content="MarkAI — Write AI instructions in Markdown">
+<meta property="og:description" content="Use @ai: lines to write instructions alongside Markdown prose. Explore parser examples and extract structured commands locally with MarkAI for Python.">
+<meta property="og:image" content="https://markai.tools/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MarkAI — Write AI instructions in Markdown">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MarkAI — Write AI instructions in Markdown">
+<meta name="twitter:description" content="Use @ai: lines to write instructions alongside Markdown prose. Explore parser examples and extract structured commands locally with MarkAI for Python.">
+<meta name="twitter:image" content="https://markai.tools/share.png">
+<meta name="twitter:image:alt" content="MarkAI — Write AI instructions in Markdown">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "MarkAI",
+  "url": "https://markai.tools/",
+  "description": "Use @ai: lines to write instructions alongside Markdown prose. Explore parser examples and extract structured commands locally with MarkAI for Python."
+}
+</script>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
 <script defer src="examples.js"></script>
@@ -30,25 +53,38 @@
 <section class="demo" id="examples"><div class="wrap">
 <div class="label"><i></i> Parser examples</div>
 <div class="row"><h2>One file, two views.</h2>
-<label>Example <select id="example" aria-label="Choose example"></select></label></div>
+<label hidden>Example <select id="example" aria-label="Choose example"></select></label></div>
 <div class="panes">
-<div><div class="bar"><span id="filename"></span><button data-copy="input">Copy</button></div><pre id="input"></pre></div>
-<div><div class="bar" id="options"><button aria-pressed="true" id="prose">Markdown</button><button aria-pressed="false" id="json">Instructions</button></div><pre id="output" aria-live="polite"></pre></div>
+<div><div class="bar"><span id="filename">release.md</span><button hidden data-copy="input">Copy</button></div><pre id="input"># Release notes
+
+Search now works offline.
+
+@ai:def /review
+@ai:end
+@ai: /review focus="clarity"
+
+Try it in airplane mode.</pre></div>
+<div><div class="bar" id="options"><span id="fallback">Markdown</span><button hidden aria-pressed="true" id="prose">Markdown</button><button hidden aria-pressed="false" id="json">Instructions</button></div><pre id="output" aria-live="polite"># Release notes
+
+Search now works offline.
+
+
+Try it in airplane mode.</pre></div>
 </div>
-<p id="note"></p>
-<noscript>Enable JavaScript to switch examples, or try the Python quickstart below.</noscript>
+<p id="note">Define /review before calling it. The parser extracts the request. A separate tool would perform the review.</p>
+<noscript><p>Showing the original file and extracted Markdown. <a href="examples.js">Read all examples and structured output</a>.</p></noscript>
 </div></section>
 <section class="wrap start" id="start">
 <div class="label"><i></i> Quickstart</div>
 <h2>Parse your first document.</h2>
 <p>With Python 3.11+ and Poetry installed, run these commands in a terminal.</p>
-<article><div class="bar">Terminal<button data-copy="install">Copy</button></div>
+<article><div class="bar">Terminal<button hidden data-copy="install">Copy</button></div>
 <pre id="install">git clone https://github.com/epsilon-records/markai.git
 cd markai
 poetry install
 poetry run python</pre></article>
 <p>Paste this into the Python prompt. The parser returns instructions and the remaining Markdown without executing any commands.</p>
-<article><div class="bar">Python<button data-copy="python">Copy</button></div>
+<article><div class="bar">Python<button hidden data-copy="python">Copy</button></div>
 <pre id="python">from ma.parser import parse_document
 lines = ['# Release notes', '@ai:def /review', '@ai:end', '@ai: /review focus="clarity"']
 instructions, prose = parse_document(lines)
