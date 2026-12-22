@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MarkAI — AI instructions in Markdown</title>
+<meta name="description" content="Write Markdown with @ai: instructions. Explore parser examples and extract structured commands locally with MarkAI for Python.">
+<link rel="canonical" href="https://markai.tools/">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="examples.js"></script>
+<script defer src="site.js"></script>
+</head>
+<body>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="./"><img src="mark.svg" alt="" width="34" height="34">MarkAI</a>
+<a href="#examples">Examples</a><a href="#start">Quickstart</a>
+<a class="spec" href="https://github.com/epsilon-records/epsilon-markai/blob/main/SPEC.md">Specification ↗</a>
+<a class="github" href="https://github.com/epsilon-records/epsilon-markai">GitHub ↗</a>
+</nav></header>
+<main>
+<section class="hero wrap">
+<div><div class="label"><i></i> Open source · MIT license</div>
+<h1>Markdown for<br><em>the agentic era.</em></h1>
+<p>Write instructions for AI agents right in your Markdown. MarkAI extracts structured commands and leaves the prose for your readers.</p>
+<div class="actions"><a class="button" href="#start">Get started <span>→</span></a><a class="button light" href="#examples">See examples <span>↓</span></a></div>
+</div>
+<img class="stack" src="stack.svg" alt="A Markdown page, an orange @ai: instruction layer and a terminal stacked together" width="560" height="460">
+</section>
+<section class="demo" id="examples"><div class="wrap">
+<div class="label"><i></i> Parser examples</div>
+<div class="row"><h2>One file, two views.</h2>
+<label>Example <select id="example" aria-label="Choose example"></select></label></div>
+<div class="panes">
+<div><div class="bar"><span id="filename"></span><button data-copy="input">Copy</button></div><pre id="input"></pre></div>
+<div><div class="bar" id="options"><button aria-pressed="true" id="prose">Markdown</button><button aria-pressed="false" id="json">Instructions</button></div><pre id="output" aria-live="polite"></pre></div>
+</div>
+<p id="note"></p>
+<noscript>Enable JavaScript to switch examples, or try the Python quickstart below.</noscript>
+</div></section>
+<section class="wrap start" id="start">
+<div class="label"><i></i> Quickstart</div>
+<h2>Parse your first document.</h2>
+<p>With Python 3.11+ and Poetry installed, run these commands in a terminal.</p>
+<article><div class="bar">Terminal<button data-copy="install">Copy</button></div>
+<pre id="install">git clone https://github.com/epsilon-records/epsilon-markai.git
+cd epsilon-markai
+poetry install
+poetry run python</pre></article>
+<p>Paste this into the Python prompt. The parser returns instructions and the remaining Markdown without executing any commands.</p>
+<article><div class="bar">Python<button data-copy="python">Copy</button></div>
+<pre id="python">from ma.parser import parse_document
+lines = ['# Release notes', '@ai:def /review', '@ai:end', '@ai: /review focus="clarity"']
+instructions, prose = parse_document(lines)
+print(instructions)
+print(prose)</pre></article>
+<a href="https://github.com/epsilon-records/epsilon-markai/blob/main/tools/ma/README.md">Explore the Python reference ↗</a>
+</section>
+</main>
+<footer class="wrap"><a class="brand" href="#"><img src="mark.svg" alt="" width="28" height="28">MarkAI</a><a href="https://github.com/epsilon-records/epsilon-markai/blob/main/LICENSE">MIT License ↗</a></footer>
+</body></html>
