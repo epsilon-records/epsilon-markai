@@ -58,4 +58,5 @@ footer{border-top:1px solid var(--rule)}
  .demo,.start{padding:46px 0}.panes>div+div{border:0;border-top:1px solid #494a44}
  .panes pre{min-height:0}pre{padding:16px;font-size:13px}.bar{padding:0 16px}p{font-size:16px}
 }
+[hidden] { display: none !important; }
 footer.wrap{flex-wrap:wrap;gap:12px 24px;height:auto;padding-block:22px}

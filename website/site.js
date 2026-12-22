@@ -29,6 +29,9 @@ for (const button of document.querySelectorAll("#options button")) {
   };
 }
 display();
+picker.parentElement.hidden = false;
+byId("fallback").remove();
+for (const button of document.querySelectorAll("button[hidden]")) button.hidden = false;
 
 for (const button of document.querySelectorAll("[data-copy]")) {
   button.onclick = async () => {

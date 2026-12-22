@@ -1,0 +1,11 @@
+# MarkAI
+
+> MarkAI is a Markdown extension for writing AI instructions alongside prose. The Python parser extracts structured commands from @ai: lines without executing them.
+
+The parser can return the remaining Markdown for readers. Explicit processing can run trusted local hooks. Parsing a document does not contact an AI service.
+
+## Documentation
+
+- [MarkAI](https://markai.tools/): Parser examples and Python quickstart.
+- [Python reference](https://github.com/epsilon-records/markai/blob/main/tools/ma/README.md): Library and command-line usage.
+- [Specification](https://github.com/epsilon-records/markai/blob/main/SPEC.md): Implemented syntax, behavior and limitations.
