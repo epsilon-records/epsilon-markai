@@ -139,3 +139,15 @@ Special thanks to [John Gruber](https://daringfireball.net/), the visionary behi
 Embrace the future of documentation. Embrace automation. Embrace **MarkAI**!
 
 **© 2025 Nathaniel J. Houk**
+
+## Website
+
+The static site for `markai.tools` lives in [website/](website/). Serve that
+directory as the document root. There is no build step or external runtime.
+
+Preview at [http://127.0.0.1:8000/](http://127.0.0.1:8000/) with
+`python3 -m http.server 8000 --bind 127.0.0.1 --directory website`.
+
+The examples display snapshots from the reference parser. After editing the
+examples or parser, run `python3 tools/site_examples.py` and review the diff
+in `website/examples.js`. The generator does not execute instructions.

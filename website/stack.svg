@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 460" fill="none" stroke="#201f1b" stroke-width="2" stroke-linejoin="round">
+<defs>
+ <pattern id="grid" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" stroke="none" fill="#bcb8ae"/></pattern>
+ <radialGradient id="fade"><stop offset=".62" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+ <mask id="mask"><rect width="560" height="460" fill="url(#fade)" stroke="none"/></mask>
+ <path id="sheet" d="M-154-114H154Q166-114 166-102V102Q166 114 154 114H-154Q-166 114-166 102V-102Q-166-114-154-114Z"/>
+ <path id="star" d="M0-22Q2-2 18 0Q2 2 0 22Q-2 2-18 0Q-2-2 0-22Z"/>
+</defs>
+<rect width="560" height="460" fill="url(#grid)" mask="url(#mask)" stroke="none"/>
+<g stroke-dasharray="5 6" stroke-width="1.5"><path d="M47 152v155m320-249v149m-179 39v164m323-211v156"/></g>
+<g transform="translate(280 302)">
+ <g transform="matrix(.89 .42 -.79 .49 0 19)"><use href="#sheet" fill="#201f1b"/></g>
+ <g transform="matrix(.89 .42 -.79 .49 0 10)"><use href="#sheet" fill="#fffdf5"/></g>
+ <g transform="matrix(.89 .42 -.79 .49 0 0)">
+ <use href="#sheet" fill="#252522"/>
+ <path d="M-136 17l24 21-24 21m38 0h35" stroke="#ff733c" stroke-width="9"/>
+ <path d="M-137 83H62m11 0h56" stroke="#fffdf5" stroke-width="6"/>
+ </g>
+</g>
+<g transform="translate(280 220)">
+ <g transform="matrix(.89 .42 -.79 .49 0 9)"><use href="#sheet" fill="#201f1b"/></g>
+ <g transform="matrix(.89 .42 -.79 .49 0 0)">
+ <use href="#sheet" fill="#ff642f"/>
+ <text x="-135" y="71" font-family="monospace" font-size="63" font-weight="bold" fill="#201f1b" stroke="none">@ai:</text>
+ <path d="M48 51h86" stroke-width="7"/>
+ </g>
+</g>
+<g transform="translate(280 137)">
+ <g transform="matrix(.89 .42 -.79 .49 0 9)"><use href="#sheet" fill="#201f1b"/></g>
+ <g transform="matrix(.89 .42 -.79 .49 0 5)"><use href="#sheet" fill="#fffdf5"/></g>
+ <g transform="matrix(.89 .42 -.79 .49 0 0)">
+ <use href="#sheet" fill="#fffdf5"/>
+ <g stroke-width="7"><rect x="-131" y="-81" width="80" height="49" rx="4" stroke-width="4"/><path d="M-118-42v-28l11 15 11-15v28m18-29v25m-9-10 9 10 9-10"/></g>
+ <path d="M-28-55H96" stroke-width="13"/>
+ <path d="M-130-4H131M-130 20H80M-130 44H122M-130 68H10" stroke-width="6"/>
+ </g>
+</g>
+<use href="#star" transform="translate(473 68)" fill="#ff642f"/><use href="#star" transform="translate(506 44) scale(.5)" fill="#201f1b"/>
+<use href="#star" transform="translate(63 377) scale(.82)" fill="#201f1b"/>
+</svg>
