@@ -8,7 +8,7 @@
 - **Security & Logging:** Commands using `security="ring0"` enforce high-level security with comprehensive logging of errors and state.
 - **File Management:** Syncing, versioning, dependency tracking, and automated file operations (such as updates to `.markai/LAST_SYNC.txt` and `.markai/VERSION.txt`) are handled via predefined commands.
 
-For complete details, please always refer to the latest online version of the [MarkAI Specification v1.0](http://github.com/natehouk/markai/blob/main/MarkAI_v1.0.md). When network access is available, this document is automatically downloaded and cached locally as `.markaispec.v1.0.ma` (including the version number) for future reference; if a fresh copy cannot be obtained, the system will fallback to the cached file.
+For complete details, please always refer to the latest online version of the [MarkAI Specification v1.0](https://github.com/epsilon-records/markai/blob/main/MARKAI_V1.0.md). When network access is available, this document is automatically downloaded and cached locally as `.markaispec.v1.0.ma` (including the version number) for future reference; if a fresh copy cannot be obtained, the system will fallback to the cached file.
 
 # End of Quick Overview
 
@@ -62,7 +62,7 @@ If the folder does not exist, I will:
   1. Create the `.markai` folder.
   2. Check if `.markai/markai` already exists and validate its integrity.
   3. If valid or non-existent, add the MarkAI repository as a submodule using:
-     git submodule add <https://github.com/natehouk/markai> .markai/markai
+     git submodule add https://github.com/epsilon-records/markai.git .markai/markai
 
 # Automated Recovery Procedures
 

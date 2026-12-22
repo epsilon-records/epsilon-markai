@@ -31,10 +31,10 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/natehouk/markai"
+    "url": "https://github.com/epsilon-records/markai"
   },
   "bugs": {
-    "url": "https://github.com/natehouk/markai/issues"
+    "url": "https://github.com/epsilon-records/markai/issues"
   },
   "icon": "images/icon.png"
 } 
