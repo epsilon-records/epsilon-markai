@@ -13,7 +13,8 @@ The MarkAI Extension is a Visual Studio Code extension designed to streamline yo
 1. **Clone the Repository:**
 
     ```bash
-    git clone https://github.com/natehouk/markai.git
+    git clone https://github.com/epsilon-records/markai.git
+    cd markai
     ```
 
 2. **Open in VSCode:**
@@ -21,7 +22,7 @@ The MarkAI Extension is a Visual Studio Code extension designed to streamline yo
 3. **Navigate to the Extension Directory and Install Dependencies:**
 
     ```bash
-    cd markai-extension
+    cd vscode-extension
     npm install
     ```
 
@@ -42,7 +43,7 @@ To extend or customize its functionality, modify the source code in `extension.j
 
 ```
 markai/
-├─ markai-extension/
+├─ vscode-extension/
 │  ├─ extension.js       // Main extension logic
 │  ├─ package.json       // Extension metadata and configuration
 │  └─ README.md          // Project overview and usage instructions (this file)

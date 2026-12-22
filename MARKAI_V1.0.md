@@ -281,5 +281,5 @@ MarkAI v1.0 is now the **official standard** for AI automation workflows.
 
 ### **References**
 
-- **MarkAI v1.0 Specification:** [GitHub Repository](https://github.com/natehouk/markai)
+- **MarkAI v1.0 Specification:** [GitHub Repository](https://github.com/epsilon-records/markai)
 - **License:** MIT License (© 2025 Nathaniel J. Houk)
