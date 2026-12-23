@@ -87,7 +87,7 @@ def test_own_instruction_runs_and_cannot_edit_itself():
     markai = parse_config(settings()).repositories[0]
     text = (DEPLOY.parents[2] / "MARKAI.md").read_text(encoding="utf-8")
     result = resolve({"MARKAI.md": text}, "c", markai, ScanLimits())
-    instruction, = result.instructions
+    (instruction,) = result.instructions
     call, reason = plan(instruction, markai)
     assert not result.problems and reason is None and instruction.locked
     assert call.paths == markai.doc_globs
