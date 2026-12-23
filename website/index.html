@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MarkAI — Write AI instructions in Markdown</title>
 <meta name="description" content="Use @ai: lines to write instructions alongside Markdown prose. Explore parser examples and extract structured commands locally with MarkAI for Python.">
+<meta name="theme-color" content="#fbf9f2">
 <link rel="canonical" href="https://markai.tools/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MarkAI">
@@ -23,32 +24,63 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "MarkAI",
-  "url": "https://markai.tools/",
-  "description": "Use @ai: lines to write instructions alongside Markdown prose. Explore parser examples and extract structured commands locally with MarkAI for Python."
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://markai.tools/#website",
+      "name": "MarkAI",
+      "url": "https://markai.tools/",
+      "description": "Use @ai: lines to write instructions alongside Markdown prose. Explore parser examples and extract structured commands locally with MarkAI for Python.",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://epsilonrecords.com/#organization" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://epsilonrecords.com/#organization",
+      "name": "Epsilon Records",
+      "url": "https://epsilonrecords.com/",
+      "sameAs": ["https://github.com/epsilon-records"]
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://markai.tools/#code",
+      "name": "MarkAI",
+      "url": "https://markai.tools/",
+      "description": "MarkAI extracts structured commands and leaves the prose for your readers.",
+      "codeRepository": "https://github.com/epsilon-records/markai",
+      "programmingLanguage": "Python",
+      "runtimePlatform": "Python 3.11+",
+      "license": "https://github.com/epsilon-records/markai/blob/main/LICENSE",
+      "publisher": { "@id": "https://epsilonrecords.com/#organization" }
+    }
+  ]
 }
 </script>
-<link rel="icon" href="mark.svg">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="author" href="/humans.txt" type="text/plain">
 <link rel="stylesheet" href="style.css">
 <script defer src="examples.js"></script>
 <script defer src="site.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
 <a class="brand" href="./"><img src="mark.svg" alt="" width="34" height="34">MarkAI</a>
 <a href="#examples">Examples</a><a href="#start">Quickstart</a>
 <a class="spec" href="https://github.com/epsilon-records/markai/blob/main/SPEC.md">Specification ↗</a>
 <a class="github" href="https://github.com/epsilon-records/markai">GitHub ↗</a>
 </nav></header>
-<main>
+<main id="main" tabindex="-1">
 <section class="hero wrap">
 <div><div class="label"><i></i> Open source · MIT license</div>
 <h1>Markdown for<br><em>the agentic era.</em></h1>
 <p>Write instructions for AI agents right in your Markdown. MarkAI extracts structured commands and leaves the prose for your readers.</p>
 <div class="actions"><a class="button" href="#start">Get started <span>→</span></a><a class="button light" href="#examples">See examples <span>↓</span></a></div>
 </div>
-<img class="stack" src="stack.svg" alt="A Markdown page, an orange @ai: instruction layer and a terminal stacked together" width="560" height="460">
+<img class="stack" src="stack.svg" alt="A Markdown page, an orange @ai: instruction layer and a terminal stacked together" width="560" height="460" fetchpriority="high">
 </section>
 <section class="demo" id="examples"><div class="wrap">
 <div class="label"><i></i> Parser examples</div>
