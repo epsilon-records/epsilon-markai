@@ -41,7 +41,7 @@ def test_pages_match_generator():
 
 def test_catalogs():
     english = messages("en")
-    templates = "".join((ROOT / "tools/site" / name).read_text() for name in ("index.html", "404.html"))
+    templates = "".join((ROOT / "tools/site" / name).read_text(encoding="utf-8") for name in ("index.html", "404.html"))
     used = set(re.findall(r"\{\{(\w+)", templates)) | {key for key in english if key.startswith("example_")}
     assert set(english) == used - {"lang", "languages", "path", "url", "hreflang", "og_locale", "selector"}
     for lang in FOLDERS:
@@ -123,11 +123,11 @@ def test_language_metadata(lang):
 
 
 def test_language_choice():
-    script = (SITE / "lang.js").read_text()
+    script = (SITE / "lang.js").read_text(encoding="utf-8")
     assert "eps_lang=${lang}; Path=/; Max-Age=31536000; SameSite=Lax; Secure" in script
     assert json.loads(re.search(r"const languages = (\[.*?\]);", script).group(1)) == list(FOLDERS)
-    assert "document.cookie" not in (SITE / "site.js").read_text()
-    rules = [line.split() for line in (SITE / "_redirects").read_text().splitlines() if line[:1] == "/"]
+    assert "document.cookie" not in (SITE / "site.js").read_text(encoding="utf-8")
+    rules = [line.split() for line in (SITE / "_redirects").read_text(encoding="utf-8").splitlines() if line[:1] == "/"]
     assert rules == [[f"/{lang}/*", f"/{lang}/404.html", "404"] for lang in FOLDERS if lang != "en"]
 
 
@@ -174,7 +174,7 @@ def test_discovery(lang):
         int(meta["og:image:" + key]) for key in ("width", "height")
     ) == (1200, 630)
 
-    robots = (SITE / "robots.txt").read_text()
+    robots = (SITE / "robots.txt").read_text(encoding="utf-8")
     assert "Disallow" not in robots
     assert "Sitemap: " + HOME + "sitemap.xml" in robots.splitlines()
     rules = RobotFileParser()
@@ -191,7 +191,7 @@ def test_discovery(lang):
         alternates = url.findall("{http://www.w3.org/1999/xhtml}link")
         assert all(link.get("rel") == "alternate" for link in alternates)
         assert {link.get("hreflang"): link.get("href") for link in alternates} == ALTERNATES
-    guide = (SITE / "llms.txt").read_text()
+    guide = (SITE / "llms.txt").read_text(encoding="utf-8")
     assert guide.startswith("# MarkAI\n\n> ")
     links = re.findall(r"\]\((.*?)\)", guide)
     assert set(links) == {*ALTERNATES.values(), DOCS + "SPEC.md", DOCS + "tools/ma/README.md"}
@@ -227,7 +227,7 @@ def png_size(name):
 
 
 def test_icons_and_manifest():
-    manifest = json.loads((SITE / "site.webmanifest").read_text())
+    manifest = json.loads((SITE / "site.webmanifest").read_text(encoding="utf-8"))
     assert manifest["name"] == "MarkAI" and manifest["start_url"] == "/"
     for icon in manifest["icons"]:
         size = tuple(map(int, icon["sizes"].split("x")))
@@ -236,7 +236,7 @@ def test_icons_and_manifest():
     assert (SITE / "favicon.ico").read_bytes().startswith(b"\0\0\1\0")
     for name in PAGES:
         page = Page()
-        page.feed((SITE / name).read_text())
+        page.feed((SITE / name).read_text(encoding="utf-8"))
         colors = [a["content"] for _, a in page.tags if a.get("name") == "theme-color"]
         assert colors == [manifest["theme_color"]]
 
@@ -250,7 +250,7 @@ def test_humans():
     assert re.search(r"^\tLast update: \d{4}/\d\d/\d\d$", site, re.M)
     for name in PAGES:
         page = Page()
-        page.feed((SITE / name).read_text())
+        page.feed((SITE / name).read_text(encoding="utf-8"))
         authors = [a for _, a in page.tags if a.get("rel") == "author"]
         assert authors == [{"rel": "author", "href": "/humans.txt", "type": "text/plain"}]
 
@@ -258,7 +258,7 @@ def test_humans():
 def test_page_structure():
     titles = []
     for name in PAGES:
-        html = (SITE / name).read_text()
+        html = (SITE / name).read_text(encoding="utf-8")
         page = Page()
         page.feed(html)
         titles.append(re.search(r"<title>(.+?)</title>", html).group(1))
@@ -280,7 +280,7 @@ def test_page_structure():
 
 def test_security_headers():
     rules, path = {}, None
-    for line in (SITE / "_headers").read_text().splitlines():
+    for line in (SITE / "_headers").read_text(encoding="utf-8").splitlines():
         if not line.strip() or line.startswith("#"):
             continue
         if line[0].isspace():
@@ -303,7 +303,7 @@ def test_security_headers():
     # The policy blocks inline code, so the pages must not contain any.
     for name in PAGES:
         page = Page()
-        page.feed((SITE / name).read_text())
+        page.feed((SITE / name).read_text(encoding="utf-8"))
         for tag, attrs in page.tags:
             assert tag != "style" and "style" not in attrs
             assert not any(key.startswith("on") for key in attrs)
