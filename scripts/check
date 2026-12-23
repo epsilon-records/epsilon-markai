@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# Every formatter, for CI and for you.
+#
+#   scripts/check               check everything
+#   scripts/check web           check some groups
+#   scripts/check --fix         apply the formatters first
+#
+# Groups: web python
+set -uo pipefail
+cd "$(dirname "$0")/.." || exit 1
+root=$PWD
+
+fix=
+groups=()
+for arg in "$@"; do
+  case $arg in
+    --fix) fix=1 ;;
+    web | python) groups+=("$arg") ;;
+    *) sed -n '2,8s/^# \{0,1\}//p' "$0" >&2 && exit 2 ;;
+  esac
+done
+[[ ${#groups[@]} -gt 0 ]] || groups=(web python)
+
+logs=$(mktemp -d)
+trap 'rm -rf "$logs"' EXIT
+
+# Run one check, keep its output, and say how it went.
+run() {
+  local name=$1 log start=$SECONDS
+  shift
+  log=$logs/${name//[ \/]/-}
+  if "$@" >"$log" 2>&1; then
+    echo "ok      $name ($((SECONDS - start))s)"
+    rm "$log"
+  else
+    echo "FAILED  $name ($((SECONDS - start))s)"
+  fi
+}
+
+# Run a command on the tracked and new files that match:
+# on_files '*.py' -- ruff check
+on_files() {
+  local patterns=() list=() file
+  while [[ $1 != -- ]]; do
+    patterns+=("$1")
+    shift
+  done
+  shift
+  while IFS= read -r -d '' file; do
+    [[ ! -f $file ]] || list+=("$file")
+  done < <(git ls-files -z -co --exclude-standard --deduplicate -- "${patterns[@]}")
+  # Finding nothing means that the pattern or the checkout is wrong.
+  [[ ${#list[@]} -gt 0 ]] || { echo "No files match ${patterns[*]}" && return 1; }
+  "$@" "${list[@]}"
+}
+
+# Tools from scripts/uv.lock and scripts/package-lock.json.
+py() { uv run --quiet --project scripts --locked "$@"; }
+node_bin=scripts/node_modules/.bin
+
+# Install the pinned packages, unless the last install used the same lockfile.
+install_node_tools() {
+  cmp -s scripts/package-lock.json scripts/node_modules/.installed-lock && return
+  npm ci --prefix scripts --ignore-scripts --no-audit --no-fund &&
+    cp scripts/package-lock.json scripts/node_modules/.installed-lock
+}
+
+# .prettierignore lists the exceptions.
+prettier() {
+  on_files '*.cjs' '*.css' '*.html' '*.js' '*.json' '*.md' '*.webmanifest' '*.yml' -- \
+    "$node_bin/prettier" "$@"
+}
+
+check_web() {
+  install_node_tools >&2 || { run "npm ci" false && return; }
+  [[ -z $fix ]] || prettier --write --log-level warn
+  run "prettier" prettier --check
+}
+
+check_python() {
+  [[ -z $fix ]] || on_files '*.py' -- py ruff format --quiet
+  run "ruff format" on_files '*.py' -- py ruff format --check
+}
+
+# The groups do not depend on each other. Download the shared Python tools
+# before they start, so that they do not race to do it.
+command -v uv >/dev/null || { echo "Install uv: https://docs.astral.sh/uv/" >&2 && exit 1; }
+command -v npm >/dev/null || { echo "Install Node.js 22 or later: https://nodejs.org/" >&2 && exit 1; }
+py true || exit 1
+for group in "${groups[@]}"; do
+  case $group in
+    web) check_web ;;
+    python) check_python ;;
+  esac &
+done
+wait
+
+failed=("$logs"/*)
+[[ -e ${failed[0]} ]] || { echo "All checks passed." && exit 0; }
+for log in "${failed[@]}"; do
+  printf '\n=== %s\n' "${log##*/}"
+  sed "s|$root/||g" "$log"
+done
+exit 1

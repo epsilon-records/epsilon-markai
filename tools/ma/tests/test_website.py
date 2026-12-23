@@ -221,7 +221,8 @@ def test_static_example(lang):
     html = (SITE / FOLDERS[lang] / "index.html").read_text(encoding="utf-8")
     first = json.loads((SITE / FOLDERS[lang] / "examples.js").read_text(encoding="utf-8").split(" = ", 1)[1].strip().rstrip(";"))[0]
     for element, field in (("input", "source"), ("output", "prose"), ("note", "note"), ("filename", "filename")):
-        assert re.search(fr'id="{element}"[^>]*>(.*?)<', html, re.S).group(1) == first[field]
+        # HTML ignores a newline straight after <pre>.
+        assert re.search(fr'id="{element}"[^>]*>\n?(.*?)<', html, re.S).group(1) == first[field]
 
 
 def png_size(name):
