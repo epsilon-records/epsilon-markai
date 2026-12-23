@@ -121,9 +121,19 @@ def _resolve(text, definitions, line):
 
 def parse_document(source: Iterable[str]):
     """Return executable instructions and the remaining Markdown lines."""
+    located, remaining = locate_directives(source)
+    return [item for kind, item, _, _ in located if kind == "instruction"], remaining
+
+
+def locate_directives(source: Iterable[str]):
+    """Parse a document and keep the position of every accepted directive.
+
+    Return (located, remaining). Each located entry is (kind, item, first, last)
+    with kind "definition" or "instruction" and 1-based inclusive line numbers.
+    """
     lines = list(source)
     directives = _directives(lines)
-    instructions = []
+    located = []
     definitions = {}
     remaining = []
     cursor = 0
@@ -139,6 +149,7 @@ def parse_document(source: Iterable[str]):
             if kind in ("def", "define"):
                 if not _register_definition(args, definitions, start + 1):
                     continue
+                kind, item = "definition", _command(args.strip())
             else:
                 try:
                     data = json.loads("\n".join(lines[start + 1:end]))
@@ -148,15 +159,16 @@ def parse_document(source: Iterable[str]):
                 if args or not isinstance(data, dict):
                     logging.warning("Line %d: expected %s object", start + 1, kind)
                     continue
-                instructions.append({"command": kind, "attributes": {}, "data": data})
+                item = {"command": kind, "attributes": {}, "data": data}
+                kind = "instruction"
         else:
-            instruction = _resolve(text, definitions, start + 1)
-            if not instruction:
+            kind, item = "instruction", _resolve(text, definitions, start + 1)
+            if not item:
                 continue
-            instructions.append(instruction)
 
+        located.append((kind, item, start + 1, end + 1))
         remaining.extend(lines[cursor:start])
         cursor = end + 1
 
     remaining.extend(lines[cursor:])
-    return instructions, remaining
+    return located, remaining

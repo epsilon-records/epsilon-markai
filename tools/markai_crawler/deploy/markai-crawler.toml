@@ -1,0 +1,81 @@
+# Configuration for markai-crawler. Install as /etc/markai-crawler/config.toml.
+# It holds no secrets. The README explains every setting.
+
+# "dry-run" fetches, reads and reports. "write" also calls the AI model, pushes
+# crawler branches and opens pull requests.
+mode = "dry-run"
+state_dir = "/var/lib/markai-crawler"
+branch_prefix = "markai-crawler"
+
+[github]
+auth = "credential"             # "gh" uses your own gh login for a manual run
+credential = "markai-crawler.github-token"  # systemd credential name
+
+[agent]
+provider = "openrouter"
+model = "deepseek/deepseek-v4.1-flash-1214"
+effort = "high"                 # this model accepts max, high, low and none
+max_output_tokens = 32_000      # includes reasoning
+request_seconds = 600
+credential = "markai-crawler.openrouter-api-key"
+# Use only hosts with zero data retention. Hosts that collect data are always
+# excluded. If no host qualifies, the repository fails.
+zdr = true
+
+# Highest accepted price in USD per million tokens. OpenRouter then picks among the
+# cheaper hosts, and the spending limits assume this price. For current prices see
+# https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214
+[agent.pricing]
+input = 0.15
+output = 0.6
+
+[limits.run]
+calls = 60
+tokens = 3_000_000
+usd = 1.0
+passes = 10
+seconds = 5400
+
+# Defaults for each repository. Override them in [repositories.limits].
+[limits.repository]
+calls = 30
+tokens = 1_500_000
+usd = 0.5
+passes = 4
+seconds = 2700
+
+[scan]
+file_bytes = 512_000
+files = 20_000
+total_bytes = 32_000_000
+include_depth = 8
+includes = 200
+instructions = 50
+
+[edits]
+files = 10
+file_bytes = 200_000
+changed_bytes = 200_000
+
+[storage]
+cache_bytes = 1_000_000_000     # per repository
+min_free_bytes = 5_000_000_000  # refuse to run below this
+keep_reports = 60
+
+[[repositories]]
+name = "epsilon-records/markai"
+branch = "main"
+allowed_commands = ["/update_docs"]
+instruction_globs = ["**/*.md", "**/*.ma"]
+doc_globs = ["README.md", "tools/ma/README.md", "vscode-extension/README.md", "docs/**/*.md"]
+exclude_globs = ["website/**"]
+allowed_link_hosts = []
+
+[[repositories]]
+name = "epsilon-records/epsilon-knowledge"
+branch = "main"
+allowed_commands = ["/update_docs"]
+instruction_globs = ["**/*.md", "**/*.ma"]
+doc_globs = ["README.md", "docs/**/*.md"]
+exclude_globs = []
+allowed_link_hosts = []

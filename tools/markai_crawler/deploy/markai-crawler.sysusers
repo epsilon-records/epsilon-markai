@@ -1,0 +1,2 @@
+# Install as /etc/sysusers.d/markai-crawler.conf
+u markai-crawler - "MarkAI crawler" /var/lib/markai-crawler /usr/sbin/nologin
