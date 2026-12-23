@@ -155,3 +155,6 @@ in `website/examples.js`. The generator does not execute instructions.
 Netlify reads response headers from `website/_headers`. The content security
 policy blocks inline scripts and styles, so keep both in separate files. The
 Python tests check the page metadata, crawler files and headers.
+
+`website/humans.txt` credits the team and lists what the site is built with.
+Update its date when the site changes.

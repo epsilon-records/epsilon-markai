@@ -92,7 +92,7 @@ def test_discovery():
         elif link.startswith(DOCS):
             assert (ROOT / link[len(DOCS):]).is_file()
         elif not link.startswith("https://"):
-            assert (SITE / link).is_file()
+            assert (SITE / link.lstrip("/")).is_file()
     for link in links[1:]:
         assert (ROOT / link.removeprefix(DOCS)).is_file()
 
@@ -123,6 +123,20 @@ def test_icons_and_manifest():
         page.feed((SITE / name).read_text())
         colors = [a["content"] for _, a in page.tags if a.get("name") == "theme-color"]
         assert colors == [manifest["theme_color"]]
+
+
+def test_humans():
+    text = (SITE / "humans.txt").read_bytes().decode("utf-8")
+    assert re.findall(r"^/\* (.+) \*/$", text, re.M) == ["TEAM", "SITE"]
+    team, site = text.split("/* SITE */")
+    for value in ("Nathaniel Houk", "Epsilon Records", "hello@epsilonrecords.com", "MarkAI"):
+        assert value in team
+    assert re.search(r"^\tLast update: \d{4}/\d\d/\d\d$", site, re.M)
+    for name in ("index.html", "404.html"):
+        page = Page()
+        page.feed((SITE / name).read_text())
+        authors = [a for _, a in page.tags if a.get("rel") == "author"]
+        assert authors == [{"rel": "author", "href": "/humans.txt", "type": "text/plain"}]
 
 
 def test_page_structure():

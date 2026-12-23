@@ -1,0 +1,16 @@
+/* TEAM */
+	Founder/Engineer: Nathaniel Houk
+	Company: Epsilon Records
+	Contact: hello@epsilonrecords.com
+	From: Amsterdam, Netherlands
+
+	Product: MarkAI
+	Site: https://markai.tools/
+
+/* SITE */
+	Last update: 2026/12/23
+	Language: English
+	Doctype: HTML5
+	Standards: HTML5, CSS3, JavaScript
+	Components: No frameworks or libraries, system fonts, SVG artwork
+	Software: MarkAI Python parser (generates the examples), Netlify (hosting)
