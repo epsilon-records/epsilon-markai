@@ -97,7 +97,8 @@ check_workflows() {
 }
 
 # Verify copies of the units. The program is not installed here, so the copies start
-# /bin/true instead. systemd only warns about unknown settings, so any output fails.
+# /bin/true instead. systemd only warns about unknown settings, so any message fails,
+# except those about the machine's own units, which start with another path.
 # shellcheck disable=SC2329 # check_systemd passes its name to on_files.
 verify_units() {
   local units output
@@ -105,6 +106,7 @@ verify_units() {
   cp -- "$@" "$units" && sed -i 's|^ExecStart=/opt/[^ ]*|ExecStart=/bin/true|' "$units"/*
   output=$(systemd-analyze verify --man=no "$units"/* 2>&1)
   local status=$?
+  output=$(awk -v units="$units/" '!/^\// || index($0, units) == 1' <<<"$output")
   rm -rf "$units"
   echo "$output"
   [[ $status == 0 && -z $output ]]
