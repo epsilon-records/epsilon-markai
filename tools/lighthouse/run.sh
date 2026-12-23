@@ -22,9 +22,21 @@ export CHROME_PATH
 
 npx --no-install lhci collect --config=lighthouserc.cjs || broken "Lighthouse could not finish an audit"
 
-# "lhci assert" passes when it finds no reports, so check that all 3 runs of 3 pages are there.
-reports=(.lighthouseci/lhr-*.json)
-[ "${#reports[@]}" -eq 9 ] || broken "expected 9 reports but found ${#reports[@]}"
+# "lhci assert" passes when it finds no reports, and it leaves empty scores out of the median.
+# So first check that all 3 runs of 3 pages are there with all 4 scores.
+node -e '
+  const reports = process.argv.slice(1).map(file => JSON.parse(require("fs").readFileSync(file, "utf8")));
+  const complete = reports.filter(({ categories }) =>
+    ["performance", "accessibility", "best-practices", "seo"].every(id => Number.isFinite(categories[id]?.score)));
+  for (const { finalDisplayedUrl, categories, audits } of reports) {
+    const ms = id => Math.round(audits[id]?.numericValue);
+    console.log(new URL(finalDisplayedUrl).pathname, "performance", categories.performance?.score,
+      "| first paint", ms("first-contentful-paint"), "ms | largest paint", ms("largest-contentful-paint"),
+      "ms | speed index", ms("speed-index"), "ms | blocking", ms("total-blocking-time"), "ms");
+  }
+  console.log(`${complete.length} of 9 reports are complete.`);
+  process.exit(reports.length === 9 && complete.length === 9 ? 0 : 1);
+' .lighthouseci/lhr-*.json || broken "a report or a score is missing"
 
 if ! npx --no-install lhci assert --config=lighthouserc.cjs; then
   echo "LIGHTHOUSE SCORE TOO LOW: a page has a median below 100. The deploy is blocked. The scores are listed above." >&2
