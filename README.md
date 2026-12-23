@@ -151,3 +151,7 @@ Preview at [http://127.0.0.1:8000/](http://127.0.0.1:8000/) with
 The examples display snapshots from the reference parser. After editing the
 examples or parser, run `python3 tools/site_examples.py` and review the diff
 in `website/examples.js`. The generator does not execute instructions.
+
+Netlify reads response headers from `website/_headers`. The content security
+policy blocks inline scripts and styles, so keep both in separate files. The
+Python tests check the page metadata, crawler files and headers.

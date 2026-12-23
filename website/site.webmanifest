@@ -1,0 +1,15 @@
+{
+  "name": "MarkAI",
+  "short_name": "MarkAI",
+  "description": "Use @ai: lines to write instructions alongside Markdown prose. Explore parser examples and extract structured commands locally with MarkAI for Python.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#fbf9f2",
+  "theme_color": "#fbf9f2",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
