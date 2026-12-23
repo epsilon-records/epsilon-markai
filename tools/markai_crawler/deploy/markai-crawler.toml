@@ -76,6 +76,6 @@ name = "epsilon-records/epsilon-knowledge"
 branch = "main"
 allowed_commands = ["/update_docs"]
 instruction_globs = ["**/*.md", "**/*.ma"]
-doc_globs = ["README.md", "docs/**/*.md"]
+doc_globs = ["**/README.md"]
 exclude_globs = []
 allowed_link_hosts = []
