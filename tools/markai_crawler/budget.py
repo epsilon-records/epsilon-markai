@@ -69,5 +69,10 @@ class Budget:
             budget.usd += usd - reservation[1]
 
     def usage(self):
-        return {"calls": self.calls, "tokens": self.tokens, "usd": round(self.usd, 6),
-                "passes": self.passes, "seconds": round(self._clock() - self._start, 3)}
+        return {
+            "calls": self.calls,
+            "tokens": self.tokens,
+            "usd": round(self.usd, 6),
+            "passes": self.passes,
+            "seconds": round(self._clock() - self._start, 3),
+        }

@@ -1,5 +1,6 @@
 # MarkAI Project
-*AI Instruction Markup, inspired by Markdown and Built for Automation*
+
+_AI Instruction Markup, inspired by Markdown and Built for Automation_
 
 **MarkAI** is a revolutionary tool that transforms mundane documentation into dynamic, interactive workflows — marrying the clarity of Markdown with the power of AI automation. Whether you're a developer, technical writer, or automation enthusiast, MarkAI turns static documents into engines of productivity and creativity.
 
@@ -8,6 +9,7 @@
 ---
 
 ## Table of Contents
+
 - [Overview](#overview)
 - [Why MarkAI?](#why-markai)
 - [Features](#features)
@@ -22,12 +24,14 @@
 ## Overview
 
 MarkAI leverages lightweight AI directives embedded in Markdown documents to empower:
+
 - **Automated Synchronization:** Seamlessly update and synchronize repository data.
 - **Immutable Command Definitions:** Maintain secure, auditable configurations.
 - **Preemptive Execution:** Run critical tasks automatically with priority.
 - **Elegant Integrations:** Enjoy smooth workflows via both a VSCode extension and CLI tools.
 
 Inside this repository, you'll find:
+
 - **Specification Files:**
   - [MarkAI v1.0 Specification](./MARKAI_V1.0.md)
   - [MarkAI v1.1 Specification](./MARKAI_V1.1.md)
@@ -48,6 +52,7 @@ Imagine turning your plain text into a powerhouse of automation. Here's why Mark
 - **Future-Proof Architecture:** Easily extend functionality through a versatile plugin system.
 
 MarkAI isn't just a tool—it's a new mindset that transforms how you document, collaborate, and execute commands. It's perfect for:
+
 - **Developers** looking for efficient automation solutions.
 - **Technical Writers** who crave enriched and interactive documentation.
 - **Teams** striving for consistent, error-free processes.
@@ -70,37 +75,38 @@ MarkAI isn't just a tool—it's a new mindset that transforms how you document, 
 Follow these simple steps to unlock the power of MarkAI:
 
 1. **Clone the Repository:**
-    ```bash
-    git clone https://github.com/epsilon-records/markai.git
-    cd markai
-    ```
+
+   ```bash
+   git clone https://github.com/epsilon-records/markai.git
+   cd markai
+   ```
 
 2. **Install Dependencies:**
-    - **For the CLI Tool (using Poetry):**
-      ```bash
-      cd tools/ma
-      poetry install
-      ```
-    - **For the VSCode Extension:**
-      Open the `vscode-extension` folder in VSCode and run:
-      ```bash
-      npm install
-      ```
+   - **For the CLI Tool (using Poetry):**
+     ```bash
+     cd tools/ma
+     poetry install
+     ```
+   - **For the VSCode Extension:**
+     Open the `vscode-extension` folder in VSCode and run:
+     ```bash
+     npm install
+     ```
 
 3. **Usage:**
-    - **Command-Line Tool:**  
-      Execute commands via:
-      ```bash
-      poetry run ma [command]
-      ```
-    - **VSCode Extension:**  
-      Access interactive commands by opening the Command Palette (Ctrl+Shift+P or Cmd+Shift+P) and selecting **MarkAI: Checkpoint**.
+   - **Command-Line Tool:**  
+     Execute commands via:
+     ```bash
+     poetry run ma [command]
+     ```
+   - **VSCode Extension:**  
+     Access interactive commands by opening the Command Palette (Ctrl+Shift+P or Cmd+Shift+P) and selecting **MarkAI: Checkpoint**.
 
 ---
 
 ## Repository Structure
 
-*MarkAI is designed for clarity, efficiency, and scalability. Here's a quick glance at the repository layout:*
+_MarkAI is designed for clarity, efficiency, and scalability. Here's a quick glance at the repository layout:_
 
 - `README.md` - This engaging introduction to MarkAI.
 - `MARKAI_V1.0.md` & `MARKAI_V1.1.md` - Detailed specification documents.
@@ -113,6 +119,7 @@ Follow these simple steps to unlock the power of MarkAI:
 ## Contributing
 
 Your creativity and passion are what drive MarkAI forward! Contributions are welcome:
+
 - **Follow the Coding Standards:** Ensure consistency and clarity throughout the project.
 - **Open an Issue:** For any major enhancements or changes, start a discussion first.
 - **Submit Pull Requests:** Please include tests and documentation updates with your contributions.

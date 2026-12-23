@@ -1,4 +1,5 @@
 """Check the published snapshots against the Python reference parser."""
+
 import json
 import re
 import struct
@@ -41,17 +42,41 @@ def test_pages_match_generator():
 
 def test_catalogs():
     english = messages("en")
-    templates = "".join((ROOT / "tools/site" / name).read_text(encoding="utf-8") for name in ("index.html", "404.html"))
-    used = set(re.findall(r"\{\{(\w+)", templates)) | {key for key in english if key.startswith("example_")}
-    assert set(english) == used - {"lang", "languages", "path", "url", "hreflang", "og_locale", "selector"}
+    templates = "".join(
+        (ROOT / "tools/site" / name).read_text(encoding="utf-8")
+        for name in ("index.html", "404.html")
+    )
+    used = set(re.findall(r"\{\{(\w+)", templates)) | {
+        key for key in english if key.startswith("example_")
+    }
+    assert set(english) == used - {
+        "lang",
+        "languages",
+        "path",
+        "url",
+        "hreflang",
+        "og_locale",
+        "selector",
+    }
     for lang in FOLDERS:
         catalog = messages(lang)
         assert list(catalog) == list(english)
         for key, value in catalog.items():
             assert value.strip() == value != ""
             # Names and syntax stay as they are in every language.
-            for term in ("MarkAI", "Markdown", "@ai:", "/review", "cmd", "JSON", "Python 3.11+", "Poetry"):
+            for term in (
+                "MarkAI",
+                "Markdown",
+                "@ai:",
+                "/review",
+                "cmd",
+                "JSON",
+                "Python 3.11+",
+                "Poetry",
+            ):
                 assert value.count(term) == english[key].count(term), (lang, key, term)
+
+
 DOCS = "https://github.com/epsilon-records/markai/blob/main/"
 
 
@@ -108,10 +133,13 @@ def test_language_metadata(lang):
     assert {a["hreflang"]: a["href"] for a in links if a["rel"] == "alternate"} == ALTERNATES
     metas = [(a.get("property"), a.get("content")) for tag, a in page.tags if tag == "meta"]
     assert [value for key, value in metas if key == "og:locale"] == [LOCALES[lang]]
-    assert {value for key, value in metas if key == "og:locale:alternate"} == set(LOCALES.values()) - {LOCALES[lang]}
+    assert {value for key, value in metas if key == "og:locale:alternate"} == set(
+        LOCALES.values()
+    ) - {LOCALES[lang]}
     choices = [a for _, a in page.tags if "data-lang" in a]
     assert [(a["data-lang"], a["lang"], a["hreflang"], a["href"]) for a in choices] == [
-        (code, code, code, "/" + folder) for code, folder in FOLDERS.items()]
+        (code, code, code, "/" + folder) for code, folder in FOLDERS.items()
+    ]
     assert [a["data-lang"] for a in choices if a.get("aria-current") == "page"] == [lang]
     for name in ("English", "Nederlands", "Deutsch"):
         assert html.count(f">{name}</a>") == 1
@@ -131,7 +159,11 @@ def test_language_choice():
     assert json.loads(re.search(r"const languages = (\[.*?\]);", script).group(1)) == list(FOLDERS)
     other = (SITE / "site.js").read_text(encoding="utf-8")
     assert "document.cookie" not in other and "localStorage" not in other
-    rules = [line.split() for line in (SITE / "_redirects").read_text(encoding="utf-8").splitlines() if line[:1] == "/"]
+    rules = [
+        line.split()
+        for line in (SITE / "_redirects").read_text(encoding="utf-8").splitlines()
+        if line[:1] == "/"
+    ]
     assert rules == [[f"/{lang}/*", f"/{lang}/404.html", "404"] for lang in FOLDERS if lang != "en"]
 
 
@@ -142,10 +174,15 @@ def test_discovery(lang):
     page = Page()
     page.feed(html)
     assert [a["href"] for _, a in page.tags if a.get("rel") == "canonical"] == [home]
-    meta = {a.get("property") or a.get("name"): a["content"]
-            for tag, a in page.tags if tag == "meta" and "content" in a}
+    meta = {
+        a.get("property") or a.get("name"): a["content"]
+        for tag, a in page.tags
+        if tag == "meta" and "content" in a
+    }
     title = re.search(r"<title>(.*?)</title>", html).group(1)
-    data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1))
+    data = json.loads(
+        re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1)
+    )
     assert data["@context"] == "https://schema.org"
     nodes = {node["@type"]: node for node in data["@graph"]}
     assert set(nodes) == {"WebSite", "WebPage", "Organization", "SoftwareSourceCode"}
@@ -174,9 +211,11 @@ def test_discovery(lang):
         assert meta[prefix + "image:alt"]
     png = (SITE / "share.png").read_bytes()
     assert png.startswith(b"\x89PNG\r\n\x1a\n")
-    assert struct.unpack(">II", png[16:24]) == tuple(
-        int(meta["og:image:" + key]) for key in ("width", "height")
-    ) == (1200, 630)
+    assert (
+        struct.unpack(">II", png[16:24])
+        == tuple(int(meta["og:image:" + key]) for key in ("width", "height"))
+        == (1200, 630)
+    )
 
     robots = (SITE / "robots.txt").read_text(encoding="utf-8")
     assert "Disallow" not in robots
@@ -190,7 +229,9 @@ def test_discovery(lang):
     ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
     tree = ET.parse(SITE / "sitemap.xml").getroot()
     assert tree.tag == ns + "urlset"
-    assert [url.findtext(ns + "loc") for url in tree] == [HOME + folder for folder in FOLDERS.values()]
+    assert [url.findtext(ns + "loc") for url in tree] == [
+        HOME + folder for folder in FOLDERS.values()
+    ]
     for url in tree:
         alternates = url.findall("{http://www.w3.org/1999/xhtml}link")
         assert all(link.get("rel") == "alternate" for link in alternates)
@@ -207,7 +248,7 @@ def test_discovery(lang):
         if link.startswith("#"):
             assert link[1:] in ids
         elif link.startswith(DOCS):
-            assert (ROOT / link[len(DOCS):]).is_file()
+            assert (ROOT / link[len(DOCS) :]).is_file()
         elif not link.startswith("https://"):
             assert link.startswith("/")
             target = SITE / link.lstrip("/")
@@ -219,10 +260,21 @@ def test_discovery(lang):
 @each_language
 def test_static_example(lang):
     html = (SITE / FOLDERS[lang] / "index.html").read_text(encoding="utf-8")
-    first = json.loads((SITE / FOLDERS[lang] / "examples.js").read_text(encoding="utf-8").split(" = ", 1)[1].strip().rstrip(";"))[0]
-    for element, field in (("input", "source"), ("output", "prose"), ("note", "note"), ("filename", "filename")):
+    first = json.loads(
+        (SITE / FOLDERS[lang] / "examples.js")
+        .read_text(encoding="utf-8")
+        .split(" = ", 1)[1]
+        .strip()
+        .rstrip(";")
+    )[0]
+    for element, field in (
+        ("input", "source"),
+        ("output", "prose"),
+        ("note", "note"),
+        ("filename", "filename"),
+    ):
         # HTML ignores a newline straight after <pre>.
-        assert re.search(fr'id="{element}"[^>]*>\n?(.*?)<', html, re.S).group(1) == first[field]
+        assert re.search(rf'id="{element}"[^>]*>\n?(.*?)<', html, re.S).group(1) == first[field]
 
 
 def png_size(name):
@@ -304,7 +356,9 @@ def test_security_headers():
     assert "Strict-Transport-Security" not in headers  # Netlify sends it.
     csp = dict(part.strip().split(" ", 1) for part in headers["Content-Security-Policy"].split(";"))
     assert csp["default-src"] == csp["base-uri"] == csp["frame-ancestors"] == "'none'"
-    assert csp["script-src"] == csp["style-src"] == csp["img-src"] == csp["manifest-src"] == "'self'"
+    assert (
+        csp["script-src"] == csp["style-src"] == csp["img-src"] == csp["manifest-src"] == "'self'"
+    )
     # The policy blocks inline code, so the pages must not contain any.
     for name in PAGES:
         page = Page()

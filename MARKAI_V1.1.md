@@ -1,6 +1,6 @@
 # MarkAI v1.1 Specification
 
-*AI Instruction Markup with Remote Execution Support*
+_AI Instruction Markup with Remote Execution Support_
 
 **Version:** 1.1\
 **Date:** February 2025\
@@ -39,6 +39,7 @@ New syntax allows remote API execution by defining an endpoint within an `@ai:de
 ```
 
 **Key Attributes:**
+
 - `endpoint`: The remote API URL.
 - `method`: HTTP method (GET, POST, PUT, DELETE).
 - `auth`: Authentication mechanism (e.g., `token`, `apikey`, `oauth`).
@@ -56,11 +57,13 @@ This triggers an HTTP request to the specified `endpoint`, sending the defined p
 ### **2.3. Secure Execution and Authentication**
 
 Security is critical for remote execution. Supported authentication methods:
+
 - `token="my_secret_token"`
 - `apikey="my_api_key"`
 - `oauth="access_token"`
 
 Example:
+
 ```plaintext
 @ai:def /fetch_data endpoint="https://api.example.com/data" method="GET" auth="apikey"
 {
@@ -89,6 +92,7 @@ When a remote command executes, responses are logged in the defined format.
 ## **3. Middleware & Event Hooks**
 
 ### **3.1. Pre-Execution Hooks**
+
 Plugins can modify commands before execution:
 
 ```python
@@ -100,6 +104,7 @@ def pre_process(commands):
 ```
 
 ### **3.2. Post-Execution Hooks**
+
 Execute actions after command processing:
 
 ```python
@@ -111,14 +116,15 @@ def post_process(commands):
 
 ## **4. Security & Compliance**
 
-| **Attribute**      | **Effect**  |
-|------------------|------------------------------------------------|
-| `sec="ring0"`   | Immutable execution under strict security protocols. |
-| `lock="true"`   | Prevents modification after definition. |
-| `prio="true"`   | Executes before standard commands. |
-| `auto="true"`   | Enables scheduled execution. |
+| **Attribute** | **Effect**                                           |
+| ------------- | ---------------------------------------------------- |
+| `sec="ring0"` | Immutable execution under strict security protocols. |
+| `lock="true"` | Prevents modification after definition.              |
+| `prio="true"` | Executes before standard commands.                   |
+| `auto="true"` | Enables scheduled execution.                         |
 
 ### **4.1. Secure Remote Execution Guidelines**
+
 - All API calls **must** use HTTPS.
 - Authentication **must** be included (tokens, API keys, OAuth, etc.).
 - Command execution **must** be logged.
@@ -131,9 +137,9 @@ def post_process(commands):
 MarkAI v1.1 remains backward-compatible with v1.0. Existing `.ma` documents will continue functioning **without modification**.
 
 **New Features in v1.1:**
+
 - Remote API execution (`endpoint`, `method`, `auth`).
 - Response handling (`log_file`, `format`).
 - Middleware event hooks (`pre_process`, `post_process`).
 
 Future versions (v1.2+) may introduce additional networked automation capabilities.
-

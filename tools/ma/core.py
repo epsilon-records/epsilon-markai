@@ -50,6 +50,7 @@ def execute_instruction(instr: dict):
     else:
         logging.info(f"Unrecognized command '{command}'. No action taken.")
 
+
 def process_instructions(instructions: list):
     """
     Process a list of instructions, ensuring that preemptive commands execute first,
@@ -84,4 +85,4 @@ def process_instructions(instructions: list):
             logging.error(f"Error executing command {instr.get('command')}: {e}")
 
     # Execute post-processing hooks after instructions are processed.
-    plugin_manager.execute_post_process(instructions) 
+    plugin_manager.execute_post_process(instructions)

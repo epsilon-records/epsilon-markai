@@ -1,107 +1,152 @@
 <!doctype html>
 <html lang="{{lang}}">
-<head>
-<meta charset="utf-8">
-<script src="/lang.js"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{title}}</title>
-<meta name="description" content="{{description}}">
-<meta name="theme-color" content="#fbf9f2">
-<link rel="canonical" href="{{url}}">
-{{hreflang}}
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="MarkAI">
-<meta property="og:url" content="{{url}}">
-{{og_locale}}
-<meta property="og:title" content="{{title}}">
-<meta property="og:description" content="{{description}}">
-<meta property="og:image" content="https://markai.tools/share.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{{title}}">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{{title}}">
-<meta name="twitter:description" content="{{description}}">
-<meta name="twitter:image" content="https://markai.tools/share.png">
-<meta name="twitter:image:alt" content="{{title}}">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": "https://markai.tools/#website",
-      "name": "MarkAI",
-      "url": "https://markai.tools/",
-      "description": "{{description|json}}",
-      "inLanguage": {{languages}},
-      "publisher": { "@id": "https://epsilonrecords.com/#organization" }
-    },
-    {
-      "@type": "WebPage",
-      "@id": "{{url}}#webpage",
-      "name": "{{title|json}}",
-      "url": "{{url}}",
-      "description": "{{description|json}}",
-      "inLanguage": "{{lang}}",
-      "isPartOf": { "@id": "https://markai.tools/#website" }
-    },
-    {
-      "@type": "Organization",
-      "@id": "https://epsilonrecords.com/#organization",
-      "name": "Epsilon Records",
-      "url": "https://epsilonrecords.com/",
-      "sameAs": ["https://github.com/epsilon-records"]
-    },
-    {
-      "@type": "SoftwareSourceCode",
-      "@id": "https://markai.tools/#code",
-      "name": "MarkAI",
-      "url": "https://markai.tools/",
-      "description": "{{hero_extract|json}}",
-      "codeRepository": "https://github.com/epsilon-records/markai",
-      "programmingLanguage": "Python",
-      "runtimePlatform": "Python 3.11+",
-      "license": "https://github.com/epsilon-records/markai/blob/main/LICENSE",
-      "publisher": { "@id": "https://epsilonrecords.com/#organization" }
-    }
-  ]
-}
-</script>
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/mark.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/site.webmanifest">
-<link rel="author" href="/humans.txt" type="text/plain">
-<link rel="stylesheet" href="/style.css">
-<script defer src="{{path}}examples.js"></script>
-<script defer src="/site.js"></script>
-</head>
-<body>
-<a class="skip" href="#main">{{skip}}</a>
-<header>
-<nav class="languages wrap" aria-label="{{language_label}}">{{selector}}</nav>
-<nav class="wrap" aria-label="{{nav_label}}">
-<a class="brand" href="{{path}}"><img src="/mark.svg" alt="" width="34" height="34">MarkAI</a>
-<a href="#examples">{{nav_examples}}</a><a href="#start">{{nav_start}}</a>
-<a class="spec" href="https://github.com/epsilon-records/markai/blob/main/SPEC.md" hreflang="en">{{nav_spec}} ↗</a>
-<a class="github" href="https://github.com/epsilon-records/markai">GitHub ↗</a>
-</nav></header>
-<main id="main" tabindex="-1">
-<section class="hero wrap">
-<div><div class="label"><i></i> {{hero_label}}</div>
-<h1>{{hero_line1}}<br><em>{{hero_line2}}</em></h1>
-<p>{{hero_write}} {{hero_extract}}</p>
-<div class="actions"><a class="button" href="#start">{{cta_start}} <span>→</span></a><a class="button light" href="#examples">{{cta_examples}} <span>↓</span></a></div>
-</div>
-<img class="stack" src="/stack.svg" alt="{{hero_alt}}" width="560" height="460" fetchpriority="high">
-</section>
-<section class="demo" id="examples"><div class="wrap">
-<div class="label"><i></i> {{demo_label}}</div>
-<div class="row"><h2>{{demo_title}}</h2>
-<label hidden>{{picker_label}} <select id="example" aria-label="{{picker_name}}"></select></label></div>
-<div class="panes">
-<div><div class="bar"><span id="filename">release.md</span><button hidden data-copy="input" data-copied="{{copied}}" data-selected="{{selected}}">{{copy}}</button></div><pre lang="en" id="input"># Release notes
+  <head>
+    <meta charset="utf-8" />
+    <script src="/lang.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}" />
+    <meta name="theme-color" content="#fbf9f2" />
+    <link rel="canonical" href="{{url}}" />
+    {{hreflang}}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MarkAI" />
+    <meta property="og:url" content="{{url}}" />
+    {{og_locale}}
+    <meta property="og:title" content="{{title}}" />
+    <meta property="og:description" content="{{description}}" />
+    <meta property="og:image" content="https://markai.tools/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="{{title}}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{title}}" />
+    <meta name="twitter:description" content="{{description}}" />
+    <meta name="twitter:image" content="https://markai.tools/share.png" />
+    <meta name="twitter:image:alt" content="{{title}}" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://markai.tools/#website",
+            "name": "MarkAI",
+            "url": "https://markai.tools/",
+            "description": "{{description|json}}",
+            "inLanguage": {{languages}},
+            "publisher": { "@id": "https://epsilonrecords.com/#organization" }
+          },
+          {
+            "@type": "WebPage",
+            "@id": "{{url}}#webpage",
+            "name": "{{title|json}}",
+            "url": "{{url}}",
+            "description": "{{description|json}}",
+            "inLanguage": "{{lang}}",
+            "isPartOf": { "@id": "https://markai.tools/#website" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://epsilonrecords.com/#organization",
+            "name": "Epsilon Records",
+            "url": "https://epsilonrecords.com/",
+            "sameAs": ["https://github.com/epsilon-records"]
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "@id": "https://markai.tools/#code",
+            "name": "MarkAI",
+            "url": "https://markai.tools/",
+            "description": "{{hero_extract|json}}",
+            "codeRepository": "https://github.com/epsilon-records/markai",
+            "programmingLanguage": "Python",
+            "runtimePlatform": "Python 3.11+",
+            "license": "https://github.com/epsilon-records/markai/blob/main/LICENSE",
+            "publisher": { "@id": "https://epsilonrecords.com/#organization" }
+          }
+        ]
+      }
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="author" href="/humans.txt" type="text/plain" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="{{path}}examples.js"></script>
+    <script defer src="/site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{{skip}}</a>
+    <header>
+      <nav class="languages wrap" aria-label="{{language_label}}">
+        {{selector}}
+      </nav>
+      <nav class="wrap" aria-label="{{nav_label}}">
+        <a class="brand" href="{{path}}"
+          ><img src="/mark.svg" alt="" width="34" height="34" />MarkAI</a
+        >
+        <a href="#examples">{{nav_examples}}</a
+        ><a href="#start">{{nav_start}}</a>
+        <a
+          class="spec"
+          href="https://github.com/epsilon-records/markai/blob/main/SPEC.md"
+          hreflang="en"
+          >{{nav_spec}} ↗</a
+        >
+        <a class="github" href="https://github.com/epsilon-records/markai"
+          >GitHub ↗</a
+        >
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero wrap">
+        <div>
+          <div class="label"><i></i> {{hero_label}}</div>
+          <h1>{{hero_line1}}<br /><em>{{hero_line2}}</em></h1>
+          <p>{{hero_write}} {{hero_extract}}</p>
+          <div class="actions">
+            <a class="button" href="#start">{{cta_start}} <span>→</span></a
+            ><a class="button light" href="#examples"
+              >{{cta_examples}} <span>↓</span></a
+            >
+          </div>
+        </div>
+        <img
+          class="stack"
+          src="/stack.svg"
+          alt="{{hero_alt}}"
+          width="560"
+          height="460"
+          fetchpriority="high"
+        />
+      </section>
+      <section class="demo" id="examples">
+        <div class="wrap">
+          <div class="label"><i></i> {{demo_label}}</div>
+          <div class="row">
+            <h2>{{demo_title}}</h2>
+            <label hidden
+              >{{picker_label}}
+              <select id="example" aria-label="{{picker_name}}"></select
+            ></label>
+          </div>
+          <div class="panes">
+            <div>
+              <div class="bar">
+                <span id="filename">release.md</span
+                ><button
+                  hidden
+                  data-copy="input"
+                  data-copied="{{copied}}"
+                  data-selected="{{selected}}"
+                >
+                  {{copy}}
+                </button>
+              </div>
+              <pre lang="en" id="input">
+# Release notes
 
 Search now works offline.
 
@@ -109,35 +154,89 @@ Search now works offline.
 @ai:end
 @ai: /review focus="clarity"
 
-Try it in airplane mode.</pre></div>
-<div><div class="bar" id="options"><span id="fallback">Markdown</span><button hidden aria-pressed="true" id="prose">Markdown</button><button hidden aria-pressed="false" id="json">{{view_instructions}}</button></div><pre lang="en" id="output" aria-live="polite"># Release notes
+Try it in airplane mode.</pre>
+            </div>
+            <div>
+              <div class="bar" id="options">
+                <span id="fallback">Markdown</span
+                ><button hidden aria-pressed="true" id="prose">Markdown</button
+                ><button hidden aria-pressed="false" id="json">
+                  {{view_instructions}}
+                </button>
+              </div>
+              <pre lang="en" id="output" aria-live="polite">
+# Release notes
 
 Search now works offline.
 
 
-Try it in airplane mode.</pre></div>
-</div>
-<p id="note">{{example_release_note}}</p>
-<noscript><p>{{noscript_text}} <a href="{{path}}examples.js">{{noscript_link}}</a>.</p></noscript>
-</div></section>
-<section class="wrap start" id="start">
-<div class="label"><i></i> {{nav_start}}</div>
-<h2>{{start_title}}</h2>
-<p>{{start_terminal}}</p>
-<article><div class="bar">Terminal<button hidden data-copy="install" data-copied="{{copied}}" data-selected="{{selected}}">{{copy}}</button></div>
-<pre id="install">git clone https://github.com/epsilon-records/markai.git
+Try it in airplane mode.</pre>
+            </div>
+          </div>
+          <p id="note">{{example_release_note}}</p>
+          <noscript
+            ><p>
+              {{noscript_text}}
+              <a href="{{path}}examples.js">{{noscript_link}}</a>.
+            </p></noscript
+          >
+        </div>
+      </section>
+      <section class="wrap start" id="start">
+        <div class="label"><i></i> {{nav_start}}</div>
+        <h2>{{start_title}}</h2>
+        <p>{{start_terminal}}</p>
+        <article>
+          <div class="bar">
+            Terminal<button
+              hidden
+              data-copy="install"
+              data-copied="{{copied}}"
+              data-selected="{{selected}}"
+            >
+              {{copy}}
+            </button>
+          </div>
+          <pre id="install">
+git clone https://github.com/epsilon-records/markai.git
 cd markai
 poetry install
-poetry run python</pre></article>
-<p>{{start_python}}</p>
-<article><div class="bar">Python<button hidden data-copy="python" data-copied="{{copied}}" data-selected="{{selected}}">{{copy}}</button></div>
-<pre id="python">from ma.parser import parse_document
+poetry run python</pre>
+        </article>
+        <p>{{start_python}}</p>
+        <article>
+          <div class="bar">
+            Python<button
+              hidden
+              data-copy="python"
+              data-copied="{{copied}}"
+              data-selected="{{selected}}"
+            >
+              {{copy}}
+            </button>
+          </div>
+          <pre id="python">
+from ma.parser import parse_document
 lines = ['# Release notes', '@ai:def /review', '@ai:end', '@ai: /review focus="clarity"']
 instructions, prose = parse_document(lines)
 print(instructions)
-print(prose)</pre></article>
-<a href="https://github.com/epsilon-records/markai/blob/main/tools/ma/README.md" hreflang="en">{{start_reference}} ↗</a>
-</section>
-</main>
-<footer class="wrap"><a class="brand" href="#"><img src="/mark.svg" alt="" width="28" height="28">MarkAI</a><a href="https://github.com/epsilon-records/markai/blob/main/LICENSE" hreflang="en">{{footer_license}} ↗</a><a href="https://madebyepsilon.com/">Made with ❤️ by Epsilon</a></footer>
-</body></html>
+print(prose)</pre>
+        </article>
+        <a
+          href="https://github.com/epsilon-records/markai/blob/main/tools/ma/README.md"
+          hreflang="en"
+          >{{start_reference}} ↗</a
+        >
+      </section>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="#"
+        ><img src="/mark.svg" alt="" width="28" height="28" />MarkAI</a
+      ><a
+        href="https://github.com/epsilon-records/markai/blob/main/LICENSE"
+        hreflang="en"
+        >{{footer_license}} ↗</a
+      ><a href="https://madebyepsilon.com/">Made with ❤️ by Epsilon</a>
+    </footer>
+  </body>
+</html>

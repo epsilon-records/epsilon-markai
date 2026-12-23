@@ -57,7 +57,8 @@ def _mb(size):
 def markdown(data):
     memory, usage = data["peak_memory_bytes"], data["usage"]
     lines = [
-        f"# MarkAI crawler run {data['run']}", "",
+        f"# MarkAI crawler run {data['run']}",
+        "",
         f"- Mode: {data['mode']}",
         f"- Time: {usage['seconds']} s",
         f"- AI use: {usage['calls']} calls, {usage['tokens']} tokens, ${usage['usd']:.4f}",
@@ -74,9 +75,12 @@ def markdown(data):
         if "commit" not in item:
             continue
         read, skipped = item["files_read"], item["files_skipped"]
-        lines += ["", f"Commit {_code(item['commit'])} on {_code(item['branch'])}. Read "
-                  f"{len(read)} files ({_mb(sum(f['bytes'] for f in read))}), "
-                  f"skipped {len(skipped)}. The JSON report lists every file."]
+        lines += [
+            "",
+            f"Commit {_code(item['commit'])} on {_code(item['branch'])}. Read "
+            f"{len(read)} files ({_mb(sum(f['bytes'] for f in read))}), "
+            f"skipped {len(skipped)}. The JSON report lists every file.",
+        ]
         for reason, count in sorted(Counter(s["reason"] for s in skipped).items()):
             names = [s["path"] for s in skipped if s["reason"] == reason]
             more = f" and {count - 20} more" if count > 20 else ""
@@ -86,29 +90,42 @@ def markdown(data):
             where = _code(f"{found['path']}:{found['line']}")
             if found["action"] == "run":
                 verb = "would run" if data["mode"] == "dry-run" else "allowed"
-                lines.append(f"- {where} {_code(found['command'])} {verb} on "
-                             f"{len(found['target_files'])} files: "
-                             f"{_code(found['attributes'].get('purpose', ''))}")
+                lines.append(
+                    f"- {where} {_code(found['command'])} {verb} on "
+                    f"{len(found['target_files'])} files: "
+                    f"{_code(found['attributes'].get('purpose', ''))}"
+                )
                 lines += [f"  - {_code(path)}" for path in found["target_files"][:50]]
             else:
                 lines.append(f"- {where} {_code(found['command'])} not run: {found['reason']}")
         if not item["instructions"]:
             lines.append("None found.")
         if item.get("suggestion"):
-            lines += ["", "To add a first instruction, put these lines in a Markdown file "
-                      "on the default branch, outside any code block:", "",
-                      "```text", item["suggestion"], "```"]
+            lines += [
+                "",
+                "To add a first instruction, put these lines in a Markdown file "
+                "on the default branch, outside any code block:",
+                "",
+                "```text",
+                item["suggestion"],
+                "```",
+            ]
         if outside := item["outside_instruction_globs"]:
             lines += ["", "### Ignored directives outside instruction_globs", ""]
-            lines += [f"- {_code(f'''{o['path']}:{o['line']}''')} {_code(o['command'])}"
-                      for o in outside]
+            lines += [
+                f"- {_code(f'''{o['path']}:{o['line']}''')} {_code(o['command'])}" for o in outside
+            ]
         if item["problems"]:
             lines += ["", "### Problems", ""]
-            lines += [f"- {_code(f'''{p['path']}:{p['line']}''')} {p['kind']} {_code(p['detail'])}"
-                      for p in item["problems"]]
+            lines += [
+                f"- {_code(f'''{p['path']}:{p['line']}''')} {p['kind']} {_code(p['detail'])}"
+                for p in item["problems"]
+            ]
         if item.get("outcomes"):
             lines += ["", "### Outcomes", ""]
-            lines += [f"- {_code(o['location'])} pass {o['pass']}: {o['result']} "
-                      f"{_code(o.get('detail') or ', '.join(o['files']) or '-')}"
-                      for o in item["outcomes"]]
+            lines += [
+                f"- {_code(o['location'])} pass {o['pass']}: {o['result']} "
+                f"{_code(o.get('detail') or ', '.join(o['files']) or '-')}"
+                for o in item["outcomes"]
+            ]
     return "\n".join(lines) + "\n"

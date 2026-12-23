@@ -67,5 +67,6 @@ def scan_repository(repo, commit, limits):
         else:
             files[entry.path] = text
     skipped.sort(key=lambda item: item.path)
-    return Scan(commit, repo.tree_of(commit), files, skipped,
-                {entry.path: entry.mode for entry in entries})
+    return Scan(
+        commit, repo.tree_of(commit), files, skipped, {entry.path: entry.mode for entry in entries}
+    )

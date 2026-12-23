@@ -13,6 +13,7 @@ class RunnerUnavailable(Exception):
 
     This stops the repository without counting as a failure of its content.
     """
+
     # Same meaning as LimitReached.scope: try again in the next run.
     scope = "run"
 
@@ -20,6 +21,7 @@ class RunnerUnavailable(Exception):
 @dataclass(frozen=True)
 class Edit:
     """Replace one exact passage. An empty old_text creates a new file."""
+
     path: str
     old_text: str
     new_text: str
@@ -28,6 +30,7 @@ class Edit:
 @dataclass(frozen=True)
 class Task:
     """Everything a runner may know. It holds no credentials or host paths."""
+
     repository: str
     purpose: str
     allowed_paths: tuple[str, ...]
@@ -51,6 +54,7 @@ class Runner(Protocol):
 @dataclass
 class FakeRunner:
     """Answer from a function, charging a fixed amount per call."""
+
     answer: object
     tokens: int = 100
     usd: float = 0.01

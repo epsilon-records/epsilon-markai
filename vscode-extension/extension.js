@@ -1,6 +1,6 @@
-'use strict';
+"use strict";
 
-const vscode = require('vscode');
+const vscode = require("vscode");
 
 /**
  * Activates the Markai extension.
@@ -8,18 +8,20 @@ const vscode = require('vscode');
  * @param {vscode.ExtensionContext} context
  */
 function activate(context) {
-    const commandId = 'markai.checkpoint';
-    const disposable = vscode.commands.registerCommand(commandId, () => {
-        // Integrate the MarkAI "checkpoint" command functionality
-        vscode.window.showInformationMessage('MarkAI Checkpoint Command triggered!');
-        
-        // Example: Execute a terminal command if needed
-        // const terminal = vscode.window.createTerminal('MarkAI Checkpoint');
-        // terminal.sendText('git add . && git commit -m "refactor(all): 🤖💫 Automated MarkAI magic at work"');
-        // terminal.show();
-    });
+  const commandId = "markai.checkpoint";
+  const disposable = vscode.commands.registerCommand(commandId, () => {
+    // Integrate the MarkAI "checkpoint" command functionality
+    vscode.window.showInformationMessage(
+      "MarkAI Checkpoint Command triggered!",
+    );
 
-    context.subscriptions.push(disposable);
+    // Example: Execute a terminal command if needed
+    // const terminal = vscode.window.createTerminal('MarkAI Checkpoint');
+    // terminal.sendText('git add . && git commit -m "refactor(all): 🤖💫 Automated MarkAI magic at work"');
+    // terminal.show();
+  });
+
+  context.subscriptions.push(disposable);
 }
 
 /**
@@ -28,6 +30,6 @@ function activate(context) {
 function deactivate() {}
 
 module.exports = {
-    activate,
-    deactivate
-}; 
+  activate,
+  deactivate,
+};

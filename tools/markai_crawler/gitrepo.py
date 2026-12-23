@@ -14,14 +14,39 @@ from pathlib import Path
 BASE_REF = "refs/crawler/base"
 IDENTITY = ("MarkAI Crawler", "markai-crawler@users.noreply.github.com")
 _SAFE = (
-    "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false",
-    "-c", "protocol.allow=never", "-c", "protocol.https.allow=always",
-    "-c", "http.followRedirects=initial", "-c", "submodule.recurse=false",
-    "-c", "fetch.recurseSubmodules=false", "-c", "gc.auto=0", "-c", "maintenance.auto=false",
-    "-c", "commit.gpgSign=false", "-c", "push.gpgSign=false",
-    "-c", "core.packedGitLimit=128m", "-c", "pack.threads=1", "-c", "pack.windowMemory=64m",
+    "-c",
+    "core.hooksPath=/dev/null",
+    "-c",
+    "core.fsmonitor=false",
+    "-c",
+    "protocol.allow=never",
+    "-c",
+    "protocol.https.allow=always",
+    "-c",
+    "http.followRedirects=initial",
+    "-c",
+    "submodule.recurse=false",
+    "-c",
+    "fetch.recurseSubmodules=false",
+    "-c",
+    "gc.auto=0",
+    "-c",
+    "maintenance.auto=false",
+    "-c",
+    "commit.gpgSign=false",
+    "-c",
+    "push.gpgSign=false",
+    "-c",
+    "core.packedGitLimit=128m",
+    "-c",
+    "pack.threads=1",
+    "-c",
+    "pack.windowMemory=64m",
     # An empty helper clears any configured one before the single allowed helper.
-    "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
+    "-c",
+    "credential.helper=",
+    "-c",
+    "credential.helper=!gh auth git-credential",
 )
 
 
@@ -61,9 +86,18 @@ class GitRepo:
         command = ["git", *_SAFE, *self._extra, f"--git-dir={self.path}", *args]
         try:
             result = subprocess.run(
-                command, input=stdin, capture_output=True, cwd="/",
-                env={**self._env, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
-                     "GIT_TERMINAL_PROMPT": "0", "GIT_ATTR_NOSYSTEM": "1", **(env or {})},
+                command,
+                input=stdin,
+                capture_output=True,
+                cwd="/",
+                env={
+                    **self._env,
+                    "GIT_CONFIG_NOSYSTEM": "1",
+                    "GIT_CONFIG_GLOBAL": "/dev/null",
+                    "GIT_TERMINAL_PROMPT": "0",
+                    "GIT_ATTR_NOSYSTEM": "1",
+                    **(env or {}),
+                },
                 timeout=max(1, self._deadline()),
             )
         except subprocess.TimeoutExpired:
@@ -81,8 +115,16 @@ class GitRepo:
                 self.path.mkdir(parents=True, mode=0o700)
                 # The template would otherwise install sample hooks.
                 self.run("init", "--quiet", "--bare", "--template=")
-            self.run("fetch", "--quiet", "--no-tags", "--no-write-fetch-head", "--depth=1",
-                     "--no-recurse-submodules", self.url, f"+refs/heads/{branch}:{BASE_REF}")
+            self.run(
+                "fetch",
+                "--quiet",
+                "--no-tags",
+                "--no-write-fetch-head",
+                "--depth=1",
+                "--no-recurse-submodules",
+                self.url,
+                f"+refs/heads/{branch}:{BASE_REF}",
+            )
             if directory_bytes(self.path) <= max_bytes:
                 return self.run("rev-parse", "--verify", f"{BASE_REF}^{{commit}}").decode().strip()
             # Superseded shallow history piles up, so start over once.
@@ -99,23 +141,32 @@ class GitRepo:
             if record:
                 meta, path = record.split(b"\t", 1)
                 mode, kind, sha, size = meta.decode().split()
-                entries.append(Entry(path.decode("utf-8", "surrogateescape"), mode, kind, sha,
-                                     0 if size == "-" else int(size)))
+                entries.append(
+                    Entry(
+                        path.decode("utf-8", "surrogateescape"),
+                        mode,
+                        kind,
+                        sha,
+                        0 if size == "-" else int(size),
+                    )
+                )
         return entries
 
     def read_blobs(self, shas):
         """Yield blob contents in order, in batches that bound memory."""
         shas = list(shas)
         for start in range(0, len(shas), 200):
-            batch = shas[start:start + 200]
-            output = self.run("cat-file", "--batch", stdin="".join(s + "\n" for s in batch).encode())
+            batch = shas[start : start + 200]
+            output = self.run(
+                "cat-file", "--batch", stdin="".join(s + "\n" for s in batch).encode()
+            )
             offset = 0
             for sha in batch:
                 end = output.index(b"\n", offset)
                 found, kind, size = output[offset:end].decode().split()
                 if found != sha or kind != "blob":
                     raise GitError("unexpected object from git cat-file")
-                yield output[end + 1:end + 1 + int(size)]
+                yield output[end + 1 : end + 1 + int(size)]
                 offset = end + 2 + int(size)
 
     def commit_files(self, base, files, message):
@@ -124,15 +175,25 @@ class GitRepo:
             env = {"GIT_INDEX_FILE": os.path.join(scratch, "index")}
             self.run("read-tree", base, env=env)
             for path, text in sorted(files.items()):
-                blob = self.run("hash-object", "-w", "--stdin",
-                                stdin=text.encode("utf-8")).decode().strip()
+                blob = (
+                    self.run("hash-object", "-w", "--stdin", stdin=text.encode("utf-8"))
+                    .decode()
+                    .strip()
+                )
                 self.run("update-index", "--add", "--cacheinfo", f"100644,{blob},{path}", env=env)
             tree = self.run("write-tree", env=env).decode().strip()
         name, email = IDENTITY
-        who = {"GIT_AUTHOR_NAME": name, "GIT_AUTHOR_EMAIL": email,
-               "GIT_COMMITTER_NAME": name, "GIT_COMMITTER_EMAIL": email}
-        return self.run("commit-tree", tree, "-p", base, stdin=message.encode("utf-8"),
-                        env=who).decode().strip()
+        who = {
+            "GIT_AUTHOR_NAME": name,
+            "GIT_AUTHOR_EMAIL": email,
+            "GIT_COMMITTER_NAME": name,
+            "GIT_COMMITTER_EMAIL": email,
+        }
+        return (
+            self.run("commit-tree", tree, "-p", base, stdin=message.encode("utf-8"), env=who)
+            .decode()
+            .strip()
+        )
 
     def changes(self, base, commit):
         """Return (old_mode, new_mode, status, path) for every changed path."""
@@ -155,5 +216,12 @@ class GitRepo:
     def push(self, commit, branch, expected):
         """Update the branch only if the remote still has the expected commit."""
         ref = f"refs/heads/{branch}"
-        self.run("push", "--quiet", "--no-verify", "--recurse-submodules=no",
-                 f"--force-with-lease={ref}:{expected or ''}", self.url, f"{commit}:{ref}")
+        self.run(
+            "push",
+            "--quiet",
+            "--no-verify",
+            "--recurse-submodules=no",
+            f"--force-with-lease={ref}:{expected or ''}",
+            self.url,
+            f"{commit}:{ref}",
+        )
