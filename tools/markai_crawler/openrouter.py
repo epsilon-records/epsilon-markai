@@ -262,6 +262,7 @@ class OpenRouterRunner:
             ):
                 raise failure.kind(f"OpenRouter request failed: {failure.text}")
             self._sleep(delay)
+        raise AssertionError("the last attempt returns or raises")
 
     def _charge(self, usage):
         """Return (tokens, usd) as reported, or None if usage is missing."""

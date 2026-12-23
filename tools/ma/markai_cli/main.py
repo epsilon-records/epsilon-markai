@@ -1,12 +1,14 @@
-import typer
 import logging
 import sys  # <-- Added for detecting command-line arguments.
 from pathlib import Path
+from typing import Annotated
+
+import typer
 from markdown import Extension
 from markdown.preprocessors import Preprocessor
 
-from ma.parser import parse_document
 from ma.core import parse_markai_file, process_instructions
+from ma.parser import parse_document
 
 app = typer.Typer()
 
@@ -75,9 +77,9 @@ def makeExtension(**kwargs):
 
 @app.command()
 def process(
-    file: Path = typer.Argument(
-        ..., exists=True, readable=True, help="Path to the MarkAI file to process"
-    ),
+    file: Annotated[
+        Path, typer.Argument(exists=True, readable=True, help="Path to the MarkAI file to process")
+    ],
 ):
     """
     Process a MarkAI-enhanced Markdown file.
@@ -111,18 +113,18 @@ def interactive_prompt():
             if command_input.lower() in ("exit", "quit"):
                 print("Exiting prompt mode.")
                 break
-            elif command_input.lower() == "help":
+            if command_input.lower() == "help":
                 print(
-                    "Available commands: /sync, /update_model, /format_json, /consciousness, help, exit"
+                    "Available commands: /sync, /update_model, /format_json, /consciousness, "
+                    "help, exit"
                 )
                 continue
-            elif command_input == "":
+            if command_input == "":
                 continue
-            else:
-                # Construct a simple instruction dictionary from the input.
-                instruction = {"command": command_input, "attributes": {}}
-                # Execute the instruction via the core processing engine.
-                process_instructions([instruction])
+            # Construct a simple instruction dictionary from the input.
+            instruction = {"command": command_input, "attributes": {}}
+            # Execute the instruction via the core processing engine.
+            process_instructions([instruction])
         except (KeyboardInterrupt, EOFError):
             print("\nExiting prompt mode.")
             break

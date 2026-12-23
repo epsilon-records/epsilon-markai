@@ -63,7 +63,7 @@ def check_file(path, old, new, allows, scan, limits, known_hosts):
     if find_secrets(added, strict=True) or find_secrets(new):
         raise Rejected("content looks like it contains a credential")
     if strange := url_hosts(added) - known_hosts:
-        raise Rejected(f"links to a host the repository does not use: {sorted(strange)[0][:80]}")
+        raise Rejected(f"links to a host the repository does not use: {min(strange)[:80]}")
 
 
 def apply_edits(proposal, files, allows, scan, limits, known_hosts):
