@@ -143,14 +143,22 @@ Embrace the future of documentation. Embrace automation. Embrace **MarkAI**!
 ## Website
 
 The static site for `markai.tools` lives in [website/](website/). Serve that
-directory as the document root. There is no build step or external runtime.
+directory as the document root. The generated files are committed,
+so there is no build step or external runtime.
 
 Preview at [http://127.0.0.1:8000/](http://127.0.0.1:8000/) with
 `python3 -m http.server 8000 --bind 127.0.0.1 --directory website`.
 
 The examples display snapshots from the reference parser. After editing the
 examples or parser, run `python3 tools/site_examples.py` and review the diff
-in `website/examples.js`. The generator does not execute instructions.
+in `website/examples.js` and its `nl/` and `de/` copies. The generator does not
+execute instructions.
+
+The pages are published in English at `/`, Dutch at `/nl/` and German at `/de/`.
+Edit the text in `tools/site/messages/` or the templates in `tools/site/`, run
+`python3 tools/site_pages.py` and `python3 tools/site_examples.py`, and commit the
+output. Do not edit the generated HTML or `sitemap.xml` by hand. `website/lang.js`
+saves the visitor's choice as `eps_lang` in a cookie and `localStorage`, and picks a language on `/`.
 
 Netlify reads response headers from `website/_headers`. The content security
 policy blocks inline scripts and styles, so keep both in separate files. The

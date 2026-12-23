@@ -6,6 +6,8 @@ The parser can return the remaining Markdown for readers. Explicit processing ca
 
 ## Documentation
 
-- [MarkAI](https://markai.tools/): Parser examples and Python quickstart.
+- [MarkAI](https://markai.tools/): Parser examples and Python quickstart. English unless the browser or a saved choice asks for Dutch or German.
+- [MarkAI in Dutch](https://markai.tools/nl/): The same page in Dutch (Nederlands).
+- [MarkAI in German](https://markai.tools/de/): The same page in German (Deutsch).
 - [Python reference](https://github.com/epsilon-records/markai/blob/main/tools/ma/README.md): Library and command-line usage.
 - [Specification](https://github.com/epsilon-records/markai/blob/main/SPEC.md): Implemented syntax, behavior and limitations.

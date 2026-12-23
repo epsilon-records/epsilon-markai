@@ -34,15 +34,16 @@ byId("fallback").remove();
 for (const button of document.querySelectorAll("button[hidden]")) button.hidden = false;
 
 for (const button of document.querySelectorAll("[data-copy]")) {
+  const label = button.textContent;
   button.onclick = async () => {
     const target = byId(button.dataset.copy);
     try {
       await navigator.clipboard.writeText(target.textContent);
-      button.textContent = "Copied!";
+      button.textContent = button.dataset.copied;
     } catch {
       window.getSelection().selectAllChildren(target);
-      button.textContent = "Selected";
+      button.textContent = button.dataset.selected;
     }
-    setTimeout(() => { button.textContent = "Copy"; }, 1800);
+    setTimeout(() => { button.textContent = label; }, 1800);
   };
 }

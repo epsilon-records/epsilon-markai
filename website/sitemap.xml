@@ -1,4 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://markai.tools/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://markai.tools/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://markai.tools/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://markai.tools/nl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://markai.tools/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://markai.tools/"/>
+  </url>
+  <url>
+    <loc>https://markai.tools/nl/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://markai.tools/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://markai.tools/nl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://markai.tools/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://markai.tools/"/>
+  </url>
+  <url>
+    <loc>https://markai.tools/de/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://markai.tools/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://markai.tools/nl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://markai.tools/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://markai.tools/"/>
+  </url>
 </urlset>

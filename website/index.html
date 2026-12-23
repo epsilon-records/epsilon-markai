@@ -2,14 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="/lang.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MarkAI — Write AI instructions in Markdown</title>
 <meta name="description" content="Use @ai: lines to write instructions alongside Markdown prose. Explore parser examples and extract structured commands locally with MarkAI for Python.">
 <meta name="theme-color" content="#fbf9f2">
 <link rel="canonical" href="https://markai.tools/">
+<link rel="alternate" hreflang="en" href="https://markai.tools/">
+<link rel="alternate" hreflang="nl" href="https://markai.tools/nl/">
+<link rel="alternate" hreflang="de" href="https://markai.tools/de/">
+<link rel="alternate" hreflang="x-default" href="https://markai.tools/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MarkAI">
 <meta property="og:url" content="https://markai.tools/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="nl_NL">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:title" content="MarkAI — Write AI instructions in Markdown">
 <meta property="og:description" content="Use @ai: lines to write instructions alongside Markdown prose. Explore parser examples and extract structured commands locally with MarkAI for Python.">
 <meta property="og:image" content="https://markai.tools/share.png">
@@ -31,8 +39,17 @@
       "name": "MarkAI",
       "url": "https://markai.tools/",
       "description": "Use @ai: lines to write instructions alongside Markdown prose. Explore parser examples and extract structured commands locally with MarkAI for Python.",
-      "inLanguage": "en",
+      "inLanguage": ["en", "nl", "de"],
       "publisher": { "@id": "https://epsilonrecords.com/#organization" }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://markai.tools/#webpage",
+      "name": "MarkAI — Write AI instructions in Markdown",
+      "url": "https://markai.tools/",
+      "description": "Use @ai: lines to write instructions alongside Markdown prose. Explore parser examples and extract structured commands locally with MarkAI for Python.",
+      "inLanguage": "en",
+      "isPartOf": { "@id": "https://markai.tools/#website" }
     },
     {
       "@type": "Organization",
@@ -56,21 +73,23 @@
   ]
 }
 </script>
-<link rel="icon" href="favicon.ico" sizes="32x32">
-<link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="site.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="author" href="/humans.txt" type="text/plain">
-<link rel="stylesheet" href="style.css">
-<script defer src="examples.js"></script>
-<script defer src="site.js"></script>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/examples.js"></script>
+<script defer src="/site.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><nav class="wrap" aria-label="Main">
-<a class="brand" href="./"><img src="mark.svg" alt="" width="34" height="34">MarkAI</a>
+<header>
+<nav class="languages wrap" aria-label="Language"><a href="/" lang="en" hreflang="en" data-lang="en" aria-current="page">English</a><a href="/nl/" lang="nl" hreflang="nl" data-lang="nl">Nederlands</a><a href="/de/" lang="de" hreflang="de" data-lang="de">Deutsch</a></nav>
+<nav class="wrap" aria-label="Main">
+<a class="brand" href="/"><img src="/mark.svg" alt="" width="34" height="34">MarkAI</a>
 <a href="#examples">Examples</a><a href="#start">Quickstart</a>
-<a class="spec" href="https://github.com/epsilon-records/markai/blob/main/SPEC.md">Specification ↗</a>
+<a class="spec" href="https://github.com/epsilon-records/markai/blob/main/SPEC.md" hreflang="en">Specification ↗</a>
 <a class="github" href="https://github.com/epsilon-records/markai">GitHub ↗</a>
 </nav></header>
 <main id="main" tabindex="-1">
@@ -80,14 +99,14 @@
 <p>Write instructions for AI agents right in your Markdown. MarkAI extracts structured commands and leaves the prose for your readers.</p>
 <div class="actions"><a class="button" href="#start">Get started <span>→</span></a><a class="button light" href="#examples">See examples <span>↓</span></a></div>
 </div>
-<img class="stack" src="stack.svg" alt="A Markdown page, an orange @ai: instruction layer and a terminal stacked together" width="560" height="460" fetchpriority="high">
+<img class="stack" src="/stack.svg" alt="A Markdown page, an orange @ai: instruction layer and a terminal stacked together" width="560" height="460" fetchpriority="high">
 </section>
 <section class="demo" id="examples"><div class="wrap">
 <div class="label"><i></i> Parser examples</div>
 <div class="row"><h2>One file, two views.</h2>
 <label hidden>Example <select id="example" aria-label="Choose example"></select></label></div>
 <div class="panes">
-<div><div class="bar"><span id="filename">release.md</span><button hidden data-copy="input">Copy</button></div><pre id="input"># Release notes
+<div><div class="bar"><span id="filename">release.md</span><button hidden data-copy="input" data-copied="Copied!" data-selected="Selected">Copy</button></div><pre lang="en" id="input"># Release notes
 
 Search now works offline.
 
@@ -96,7 +115,7 @@ Search now works offline.
 @ai: /review focus="clarity"
 
 Try it in airplane mode.</pre></div>
-<div><div class="bar" id="options"><span id="fallback">Markdown</span><button hidden aria-pressed="true" id="prose">Markdown</button><button hidden aria-pressed="false" id="json">Instructions</button></div><pre id="output" aria-live="polite"># Release notes
+<div><div class="bar" id="options"><span id="fallback">Markdown</span><button hidden aria-pressed="true" id="prose">Markdown</button><button hidden aria-pressed="false" id="json">Instructions</button></div><pre lang="en" id="output" aria-live="polite"># Release notes
 
 Search now works offline.
 
@@ -104,26 +123,26 @@ Search now works offline.
 Try it in airplane mode.</pre></div>
 </div>
 <p id="note">Define /review before calling it. The parser extracts the request. A separate tool would perform the review.</p>
-<noscript><p>Showing the original file and extracted Markdown. <a href="examples.js">Read all examples and structured output</a>.</p></noscript>
+<noscript><p>Showing the original file and extracted Markdown. <a href="/examples.js">Read all examples and structured output</a>.</p></noscript>
 </div></section>
 <section class="wrap start" id="start">
 <div class="label"><i></i> Quickstart</div>
 <h2>Parse your first document.</h2>
 <p>With Python 3.11+ and Poetry installed, run these commands in a terminal.</p>
-<article><div class="bar">Terminal<button hidden data-copy="install">Copy</button></div>
+<article><div class="bar">Terminal<button hidden data-copy="install" data-copied="Copied!" data-selected="Selected">Copy</button></div>
 <pre id="install">git clone https://github.com/epsilon-records/markai.git
 cd markai
 poetry install
 poetry run python</pre></article>
 <p>Paste this into the Python prompt. The parser returns instructions and the remaining Markdown without executing any commands.</p>
-<article><div class="bar">Python<button hidden data-copy="python">Copy</button></div>
+<article><div class="bar">Python<button hidden data-copy="python" data-copied="Copied!" data-selected="Selected">Copy</button></div>
 <pre id="python">from ma.parser import parse_document
 lines = ['# Release notes', '@ai:def /review', '@ai:end', '@ai: /review focus="clarity"']
 instructions, prose = parse_document(lines)
 print(instructions)
 print(prose)</pre></article>
-<a href="https://github.com/epsilon-records/markai/blob/main/tools/ma/README.md">Explore the Python reference ↗</a>
+<a href="https://github.com/epsilon-records/markai/blob/main/tools/ma/README.md" hreflang="en">Explore the Python reference ↗</a>
 </section>
 </main>
-<footer class="wrap"><a class="brand" href="#"><img src="mark.svg" alt="" width="28" height="28">MarkAI</a><a href="https://github.com/epsilon-records/markai/blob/main/LICENSE">MIT License ↗</a><a href="https://madebyepsilon.com/">Made with ❤️ by Epsilon</a></footer>
+<footer class="wrap"><a class="brand" href="#"><img src="/mark.svg" alt="" width="28" height="28">MarkAI</a><a href="https://github.com/epsilon-records/markai/blob/main/LICENSE" hreflang="en">MIT License ↗</a><a href="https://madebyepsilon.com/">Made with ❤️ by Epsilon</a></footer>
 </body></html>
