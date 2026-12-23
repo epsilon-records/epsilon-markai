@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Audit website/ and exit non-zero unless every page passes. Netlify runs this as its build
+# command, so a non-zero exit stops the publish. Exit 1: low score. Exit 2: the audit broke.
+set -uo pipefail
+cd "$(dirname "$0")" || exit 2
+
+CHROME="chrome-headless-shell@161.0.8219.4"
+
+broken() {
+  echo "LIGHTHOUSE AUDIT FAILED TO RUN: $1. This is not a low score. The deploy is blocked because the pages were not checked." >&2
+  exit 2
+}
+
+npm ci --no-audit --no-fund || broken "npm could not install Lighthouse CI"
+
+if [ -z "${CHROME_PATH:-}" ]; then
+  CHROME_PATH=$(npx --no-install browsers install "$CHROME" --path "$PWD/.chrome" --format "{{path}}" | tail -n 1) ||
+    broken "Chrome could not be downloaded"
+fi
+export CHROME_PATH
+"$CHROME_PATH" --version || broken "Chrome could not start"
+
+npx --no-install lhci collect --config=lighthouserc.cjs || broken "Lighthouse could not finish an audit"
+
+# "lhci assert" passes when it finds no reports, so check that all 3 runs of 3 pages are there.
+reports=(.lighthouseci/lhr-*.json)
+[ "${#reports[@]}" -eq 9 ] || broken "expected 9 reports but found ${#reports[@]}"
+
+if ! npx --no-install lhci assert --config=lighthouserc.cjs; then
+  echo "LIGHTHOUSE SCORE TOO LOW: a page has a median below 100. The deploy is blocked. The scores are listed above." >&2
+  exit 1
+fi
+echo "Lighthouse: every page has a median of 100 in all four categories."

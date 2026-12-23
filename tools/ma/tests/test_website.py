@@ -5,6 +5,7 @@ import json
 import re
 import runpy
 import struct
+import tomllib
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
@@ -371,3 +372,15 @@ def test_security_headers():
             assert not any(key.startswith("on") for key in attrs)
             if tag == "script":
                 assert "src" in attrs or attrs["type"] == "application/ld+json"
+
+
+def test_lighthouse_gate():
+    config = tomllib.loads((ROOT / "netlify.toml").read_text(encoding="utf-8"))
+    # Everything else, such as the publish directory, stays in the Netlify UI.
+    assert config == {"build": {"command": "bash tools/lighthouse/run.sh"}}
+    rules = (ROOT / "tools/lighthouse/lighthouserc.cjs").read_text(encoding="utf-8")
+    assert '["error", { minScore: 1, aggregationMethod: "median" }]' in rules
+    assert "numberOfRuns: 3," in rules
+    assert 'url: ["/", "/nl/", "/de/"]' in rules
+    for category in ("performance", "accessibility", "best-practices", "seo"):
+        assert f'"categories:{category}": median100' in rules

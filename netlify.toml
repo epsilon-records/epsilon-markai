@@ -1,0 +1,5 @@
+# The publish directory (website) is set in the Netlify UI. Headers and redirects are in
+# website/_headers and website/_redirects. This file only adds the Lighthouse gate: the
+# command changes no files in website/, and a non-zero exit stops the deploy.
+[build]
+  command = "bash tools/lighthouse/run.sh"
