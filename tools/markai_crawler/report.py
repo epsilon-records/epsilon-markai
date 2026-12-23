@@ -3,7 +3,7 @@
 import json
 import logging
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from markai_crawler.secretscan import redact
 from markai_crawler.state import write_private
@@ -27,7 +27,7 @@ class JsonFormatter(logging.Formatter):
 
     def format(self, record):
         entry = {
-            "time": datetime.fromtimestamp(record.created, timezone.utc).isoformat(),
+            "time": datetime.fromtimestamp(record.created, UTC).isoformat(),
             "level": record.levelname.lower(),
             "event": record.getMessage(),
             **{k: v for k, v in vars(record).items() if k not in _STANDARD},

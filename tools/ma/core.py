@@ -1,7 +1,11 @@
 import logging
-from pathlib import Path
 from datetime import datetime
-from ma.parser import parse_document, parse_instruction_line
+from pathlib import Path
+
+from ma.parser import (
+    parse_document,
+    parse_instruction_line,  # noqa: F401 - callers import it from here.
+)
 from ma.plugins import PluginManager
 
 plugin_manager = PluginManager()  # Global instance for plugin management

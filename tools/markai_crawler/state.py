@@ -6,6 +6,7 @@ import os
 import shutil
 import tempfile
 from contextlib import contextmanager
+from pathlib import Path
 
 
 class Locked(RuntimeError):
@@ -25,16 +26,16 @@ def write_private(path, text):
             out.write(text)
             out.flush()
             os.fsync(out.fileno())
-        os.replace(temporary, path)
+        Path(temporary).replace(path)
     except BaseException:
-        os.unlink(temporary)
+        Path(temporary).unlink()
         raise
 
 
 @contextmanager
 def run_lock(state_dir):
     state_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
-    with open(state_dir / "lock", "a") as handle:
+    with (state_dir / "lock").open("a") as handle:
         try:
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:

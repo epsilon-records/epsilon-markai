@@ -1,11 +1,12 @@
 """Check the published snapshots against the Python reference parser."""
 
+import itertools
 import json
 import re
+import runpy
 import struct
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
-import runpy
 from pathlib import Path
 from urllib.robotparser import RobotFileParser
 
@@ -181,7 +182,7 @@ def test_discovery(lang):
     }
     title = re.search(r"<title>(.*?)</title>", html).group(1)
     data = json.loads(
-        re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1)
+        re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.DOTALL).group(1)
     )
     assert data["@context"] == "https://schema.org"
     nodes = {node["@type"]: node for node in data["@graph"]}
@@ -198,7 +199,7 @@ def test_discovery(lang):
     assert webpage["isPartOf"] == {"@id": site["@id"]}
     assert site["description"] == meta["description"]
     assert code["description"] in html.split("<body>")[1]
-    assert code["codeRepository"] == DOCS.split("/blob")[0]
+    assert code["codeRepository"] == DOCS.split("/blob", maxsplit=1)[0]
     assert code["license"] == DOCS + "LICENSE"
     for node in (site, code):
         assert node["publisher"] == {"@id": nodes["Organization"]["@id"]}
@@ -222,12 +223,12 @@ def test_discovery(lang):
     assert "Sitemap: " + HOME + "sitemap.xml" in robots.splitlines()
     rules = RobotFileParser()
     rules.parse(robots.splitlines())
-    named = re.findall(r"^User-agent: (.+)$", robots, re.M)
+    named = re.findall(r"^User-agent: (.+)$", robots, re.MULTILINE)
     assert {"*", "GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended", "CCBot"} <= set(named)
     assert len(named) == len(set(named))
     assert all(rules.can_fetch(agent, HOME) for agent in named)
     ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
-    tree = ET.parse(SITE / "sitemap.xml").getroot()
+    tree = ET.parse(SITE / "sitemap.xml").getroot()  # noqa: S314 - our own file.
     assert tree.tag == ns + "urlset"
     assert [url.findtext(ns + "loc") for url in tree] == [
         HOME + folder for folder in FOLDERS.values()
@@ -243,7 +244,7 @@ def test_discovery(lang):
     ids = {a["id"] for _, a in page.tags if "id" in a}
     for _, attrs in page.tags:
         link = attrs.get("href") or attrs.get("src")
-        if not link or link in ("#", *ALTERNATES.values(), DOCS.split("/blob")[0]):
+        if not link or link in ("#", *ALTERNATES.values(), DOCS.split("/blob", maxsplit=1)[0]):
             continue
         if link.startswith("#"):
             assert link[1:] in ids
@@ -274,7 +275,9 @@ def test_static_example(lang):
         ("filename", "filename"),
     ):
         # HTML ignores a newline straight after <pre>.
-        assert re.search(rf'id="{element}"[^>]*>\n?(.*?)<', html, re.S).group(1) == first[field]
+        assert (
+            re.search(rf'id="{element}"[^>]*>\n?(.*?)<', html, re.DOTALL).group(1) == first[field]
+        )
 
 
 def png_size(name):
@@ -300,11 +303,11 @@ def test_icons_and_manifest():
 
 def test_humans():
     text = (SITE / "humans.txt").read_bytes().decode("utf-8")
-    assert re.findall(r"^/\* (.+) \*/$", text, re.M) == ["TEAM", "SITE"]
+    assert re.findall(r"^/\* (.+) \*/$", text, re.MULTILINE) == ["TEAM", "SITE"]
     team, site = text.split("/* SITE */")
     for value in ("Nathaniel Houk", "Epsilon Records", "hello@epsilonrecords.com", "MarkAI"):
         assert value in team
-    assert re.search(r"^\tLast update: \d{4}/\d\d/\d\d$", site, re.M)
+    assert re.search(r"^\tLast update: \d{4}/\d\d/\d\d$", site, re.MULTILINE)
     for name in PAGES:
         page = Page()
         page.feed((SITE / name).read_text(encoding="utf-8"))
@@ -322,7 +325,7 @@ def test_page_structure():
         names = [tag for tag, _ in page.tags]
         assert names.count("h1") == names.count("main") == 1
         levels = [int(tag[1]) for tag in names if re.fullmatch("h[1-6]", tag)]
-        assert levels[0] == 1 and all(b - a <= 1 for a, b in zip(levels, levels[1:]))
+        assert levels[0] == 1 and all(b - a <= 1 for a, b in itertools.pairwise(levels))
         for tag, attrs in page.tags:
             if tag == "img":
                 assert "alt" in attrs and attrs["width"] and attrs["height"]

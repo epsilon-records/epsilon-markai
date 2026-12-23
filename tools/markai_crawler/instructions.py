@@ -8,7 +8,6 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 
 from ma.parser import locate_directives
-
 from markai_crawler.paths import matches, path_problem, protected_problem
 
 BLOCKS = ("setup", "cmd")

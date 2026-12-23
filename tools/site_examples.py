@@ -54,14 +54,14 @@ def render(lang="en"):
         if len(instructions) != 1:
             raise ValueError(f"Expected one instruction in {filename}")
         rows.append(
-            dict(
-                title=messages[f"example_{key}_title"],
-                filename=filename,
-                source=source,
-                note=messages[f"example_{key}_note"],
-                instructions=instructions,
-                prose="".join(remaining),
-            )
+            {
+                "title": messages[f"example_{key}_title"],
+                "filename": filename,
+                "source": source,
+                "note": messages[f"example_{key}_note"],
+                "instructions": instructions,
+                "prose": "".join(remaining),
+            }
         )
     return "const examples = " + json.dumps(rows, indent=2, ensure_ascii=False) + ";\n"
 

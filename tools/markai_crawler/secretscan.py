@@ -15,7 +15,8 @@ _STRONG = {
     "google-key": r"\bAIza[0-9A-Za-z_-]{35}",
     "npm-token": r"\bnpm_[A-Za-z0-9]{36}\b",
     "jwt": r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}",
-    "url-password": r"\b[a-z][a-z0-9+.-]{1,20}://[^\s:/@<>\"'{}$]{1,80}:[^\s/@<>\"'{}$*]{6,80}@[\w.-]+",
+    "url-password": r"\b[a-z][a-z0-9+.-]{1,20}://[^\s:/@<>\"'{}$]{1,80}:"
+    r"[^\s/@<>\"'{}$*]{6,80}@[\w.-]+",
 }
 # Too noisy to hide a file from the agent, but reason enough to refuse an edit.
 _ASSIGNMENT = (
@@ -30,8 +31,9 @@ def find_secrets(text, strict=False):
     """Return (rule, line) pairs. Strict adds the noisier assignment rule."""
     found = []
     for name, pattern in (_ALL if strict else _STRONG).items():
-        for match in pattern.finditer(text):
-            found.append((name, text.count("\n", 0, match.start()) + 1))
+        found.extend(
+            (name, text.count("\n", 0, match.start()) + 1) for match in pattern.finditer(text)
+        )
     return found
 
 

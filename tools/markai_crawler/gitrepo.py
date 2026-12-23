@@ -4,6 +4,7 @@ Working only with git objects means hooks, filters, attributes, submodules and
 symlinks in the crawled repository have nothing to act on.
 """
 
+import contextlib
 import os
 import shutil
 import subprocess
@@ -67,10 +68,8 @@ def directory_bytes(path):
     total = 0
     for root, _, names in os.walk(path):
         for name in names:
-            try:
-                total += os.lstat(os.path.join(root, name)).st_size
-            except OSError:
-                pass
+            with contextlib.suppress(OSError):
+                total += Path(root, name).lstat().st_size
     return total
 
 
@@ -85,10 +84,11 @@ class GitRepo:
     def run(self, *args, stdin=None, env=None, check=True):
         command = ["git", *_SAFE, *self._extra, f"--git-dir={self.path}", *args]
         try:
-            result = subprocess.run(
+            result = subprocess.run(  # noqa: S603 - no shell, and git gets each argument as is.
                 command,
                 input=stdin,
                 capture_output=True,
+                check=False,
                 cwd="/",
                 env={
                     **self._env,
@@ -109,7 +109,7 @@ class GitRepo:
 
     def fetch(self, branch, max_bytes):
         """Bring the cache to the branch tip and return its commit."""
-        for attempt in range(2):
+        for _ in range(2):
             if not (self.path / "HEAD").exists():
                 shutil.rmtree(self.path, ignore_errors=True)
                 self.path.mkdir(parents=True, mode=0o700)
@@ -172,7 +172,7 @@ class GitRepo:
     def commit_files(self, base, files, message):
         """Commit new contents on top of base without a working tree."""
         with tempfile.TemporaryDirectory(dir=self.path) as scratch:
-            env = {"GIT_INDEX_FILE": os.path.join(scratch, "index")}
+            env = {"GIT_INDEX_FILE": str(Path(scratch) / "index")}
             self.run("read-tree", base, env=env)
             for path, text in sorted(files.items()):
                 blob = (
@@ -200,7 +200,8 @@ class GitRepo:
         output = self.run("diff-tree", "-r", "-z", "--no-renames", "--no-commit-id", base, commit)
         parts = output.split(b"\0")
         changed = []
-        for meta, path in zip(parts[::2], parts[1::2]):
+        # The output ends with a NUL, which leaves one empty part without a partner.
+        for meta, path in zip(parts[::2], parts[1::2], strict=False):
             old_mode, new_mode, _, _, status = meta.decode().lstrip(":").split()
             changed.append((old_mode, new_mode, status, path.decode("utf-8", "surrogateescape")))
         return changed

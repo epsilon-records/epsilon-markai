@@ -1,0 +1,4 @@
+# Commits that only change formatting. GitHub skips them in blame. See CONTRIBUTING.md.
+
+# Format the code with ruff and Prettier (#15)
+8e29883f48b9e6f1491b58051f87b8456cf530ce

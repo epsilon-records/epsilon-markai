@@ -1,12 +1,13 @@
 """One crawl over the configured repositories."""
 
+import functools
 import hashlib
 import json
 import logging
 import resource
 import time
 from dataclasses import asdict, dataclass, replace
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from markai_crawler import openrouter, publish, report
 from markai_crawler.budget import Budget, LimitReached
@@ -66,7 +67,7 @@ def crawl(config, services, state_dir, repositories):
     Raises Locked when another run uses the same state directory.
     """
     with run_lock(state_dir):
-        started = datetime.now(timezone.utc)
+        started = datetime.now(UTC)
         run_id = started.strftime("%Y%m%dT%H%M%S.%fZ")
         log.info("run started", extra={"run": run_id, "mode": config.mode})
         check_free_space(state_dir, config.storage.min_free_bytes)
@@ -280,7 +281,7 @@ def _passes(repository, config, runner, budget, scan, hosts):
                     "summary": "",
                     "files": [],
                 }
-                allows = lambda path, call=call: call.allows(path, repository)
+                allows = functools.partial(call.allows, repository=repository)
                 try:
                     proposal = runner.propose(
                         Task(

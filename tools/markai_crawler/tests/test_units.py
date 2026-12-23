@@ -87,7 +87,7 @@ def test_own_instruction_runs_and_cannot_edit_itself():
     markai = parse_config(settings()).repositories[0]
     text = (DEPLOY.parents[2] / "MARKAI.md").read_text(encoding="utf-8")
     result = resolve({"MARKAI.md": text}, "c", markai, ScanLimits())
-    instruction, = result.instructions
+    (instruction,) = result.instructions
     call, reason = plan(instruction, markai)
     assert not result.problems and reason is None and instruction.locked
     assert call.paths == markai.doc_globs
@@ -574,7 +574,7 @@ def test_credentials_stay_out_of_the_child_environment(tmp_path, monkeypatch):
     hidden = set()
     env = cli.build(config, hidden).git_env
     assert hidden == {"gh-value", "ai-value"}
-    assert env["GH_TOKEN"] == "gh-value"
+    assert env["GH_TOKEN"] == "gh-value"  # noqa: S105 - a made-up value.
     assert "ai-value" not in env.values() and "ambient" not in env.values()
 
 
@@ -594,10 +594,11 @@ def test_systemd_units_verify(tmp_path):
     assert program in service
     (tmp_path / "markai-crawler.service").write_text(service.replace(program, sys.executable))
     shutil.copy(DEPLOY / "markai-crawler.timer", tmp_path)
-    result = subprocess.run(
-        ["systemd-analyze", "verify", "--man=no", *map(str, sorted(tmp_path.iterdir()))],
+    result = subprocess.run(  # noqa: S603 - the test chooses every argument.
+        ["systemd-analyze", "verify", "--man=no", *map(str, sorted(tmp_path.iterdir()))],  # noqa: S607 - PATH finds it.
         capture_output=True,
         text=True,
+        check=False,
     )
     assert result.returncode == 0 and "markai-crawler" not in result.stderr, result.stderr
     assert "Persistent=true" in (DEPLOY / "markai-crawler.timer").read_text()

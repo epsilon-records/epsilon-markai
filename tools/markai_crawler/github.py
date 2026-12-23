@@ -24,11 +24,12 @@ class GitHub:
 
     def _run(self, *args, stdin=None):
         try:
-            result = subprocess.run(
-                ["gh", *args],
+            result = subprocess.run(  # noqa: S603 - no shell, and gh gets each argument as is.
+                ["gh", *args],  # noqa: S607 - gh has no fixed path, so PATH finds it.
                 input=stdin,
                 capture_output=True,
                 text=True,
+                check=False,
                 cwd="/",
                 env={**self._env, "GH_PROMPT_DISABLED": "1", "GH_NO_UPDATE_NOTIFIER": "1"},
                 timeout=max(1, min(120, self._deadline())),

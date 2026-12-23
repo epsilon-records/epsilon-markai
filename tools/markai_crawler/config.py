@@ -287,7 +287,7 @@ def parse_config(data):
 
 def load_config(path):
     try:
-        with open(path, "rb") as source:
+        with Path(path).open("rb") as source:
             return parse_config(tomllib.load(source))
     except OSError as error:
         raise ConfigError(f"cannot read the configuration: {error.strerror}") from None

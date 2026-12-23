@@ -1,2 +1,12 @@
 target-version = "py311"
 line-length = 100
+src = ["tools"]
+
+[lint]
+select = [
+  "A", "B", "C4", "E", "F", "FURB", "I", "PERF", "PLC", "PLE", "PLW", "PTH", "RET", "RUF", "S",
+  "SIM", "UP", "W",
+]
+
+[lint.per-file-ignores]
+"**/tests/*.py" = ["S101"] # pytest checks with assert.
