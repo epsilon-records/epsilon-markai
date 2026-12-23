@@ -161,6 +161,7 @@ def test_security_headers():
             path = line
             rules[path] = {}
     headers = rules["/*"]
+    assert rules["/site.webmanifest"]["Content-Type"] == "application/manifest+json"
     assert headers["X-Content-Type-Options"] == "nosniff"
     assert headers["X-Frame-Options"] == "DENY"
     assert headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
