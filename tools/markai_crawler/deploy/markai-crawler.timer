@@ -1,0 +1,13 @@
+[Unit]
+Description=Run the MarkAI crawler every 24 hours
+
+[Timer]
+OnCalendar=*-*-* 04:20:00 UTC
+# Catch up after downtime. The delay is stable per machine, so runs stay 24 hours apart.
+Persistent=true
+RandomizedDelaySec=30min
+FixedRandomDelay=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

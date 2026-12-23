@@ -1,0 +1,78 @@
+[Unit]
+Description=Carry out MarkAI instructions through pull requests
+Documentation=https://github.com/epsilon-records/markai/tree/main/tools/markai_crawler
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/markai-crawler/current/bin/markai-crawler run --config /etc/markai-crawler/config.toml
+# 75 means another run holds the lock.
+SuccessExitStatus=75
+# A backstop above limits.run.seconds.
+TimeoutStartSec=2h
+
+User=markai-crawler
+Group=markai-crawler
+UMask=0077
+StateDirectory=markai-crawler
+StateDirectoryMode=0700
+ConfigurationDirectory=markai-crawler
+# Loads markai-crawler.github-token and markai-crawler.openrouter-api-key from
+# /etc/credstore.encrypted. Needs systemd 254 or later.
+ImportCredential=markai-crawler.*
+
+# Stay out of the way of the other work on a 2 CPU, 4 GB, 80 GB machine.
+CPUQuota=50%
+CPUWeight=20
+Nice=15
+CPUSchedulingPolicy=batch
+IOWeight=10
+IOSchedulingClass=idle
+MemoryHigh=384M
+MemoryMax=512M
+MemorySwapMax=0
+OOMScoreAdjust=800
+TasksMax=64
+LimitNOFILE=1024
+LimitCORE=0
+# Largest single file. The [storage] settings limit the directory as a whole.
+LimitFSIZE=1G
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateIPC=yes
+PrivateUsers=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectProc=invisible
+ProcSubset=pid
+InaccessiblePaths=-/mnt -/media -/srv
+KeyringMode=private
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+
+# Outbound HTTPS and DNS only. Local services, private networks and the cloud
+# metadata address stay unreachable, except the systemd-resolved stub.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SocketBindDeny=any
+IPAddressAllow=127.0.0.53
+IPAddressDeny=127.0.0.0/8 ::1/128 169.254.0.0/16 fe80::/10 224.0.0.0/4 ff00::/8
+IPAddressDeny=10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 fc00::/7

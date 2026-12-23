@@ -6,14 +6,17 @@ authors = ["Nathaniel Houk <nate@audiokit.ai>"]
 readme = "README.md"
 license = "MIT"
 
-# Only include the 'ma' package from tools/ma.
+# The reference implementation and the scheduled repository crawler.
 packages = [
-    { include = "ma", from = "tools" }
+    { include = "ma", from = "tools" },
+    { include = "markai_crawler", from = "tools" }
 ]
 
 [tool.poetry.scripts]
 # Single CLI entry point for the core tool.
 ma = "ma.markai_cli.main:app"
+# Scheduled crawler. Dry run unless its configuration says otherwise.
+markai-crawler = "markai_crawler.cli:main"
 
 [tool.poetry.dependencies]
 python = "^3.11"

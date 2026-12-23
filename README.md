@@ -106,6 +106,7 @@ Follow these simple steps to unlock the power of MarkAI:
 - `MARKAI_V1.0.md` & `MARKAI_V1.1.md` - Detailed specification documents.
 - `vscode-extension/` - The VSCode extension directory for interactive experiences.
 - `tools/ma/` - CLI tools, the core engine, the plugin management system, and tests.
+- `tools/markai_crawler/` - A daily crawler that carries out allowed instructions through pull requests. See its [README](tools/markai_crawler/README.md).
 
 ---
 
