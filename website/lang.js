@@ -1,13 +1,22 @@
 // The language choice is read and written only here, so an account sync can be added later.
 const languages = ["en", "nl", "de"];
 
+// It is kept in a cookie and in localStorage. Browsers can block either one by throwing.
+function attempt(action) {
+  try { return action(); } catch { return undefined; }
+}
+
 function readChoice() {
-  const value = document.cookie.match(/(?:^|; )eps_lang=([^;]*)/)?.[1];
-  return languages.includes(value) ? value : null;
+  return [
+    attempt(() => document.cookie.match(/(?:^|; )eps_lang=([^;]*)/)?.[1]),
+    attempt(() => localStorage.getItem("eps_lang")),
+  ].find(value => languages.includes(value));
 }
 
 function saveChoice(lang) {
-  document.cookie = `eps_lang=${lang}; Path=/; Max-Age=31536000; SameSite=Lax; Secure`;
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  attempt(() => { document.cookie = `eps_lang=${lang}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`; });
+  attempt(() => localStorage.setItem("eps_lang", lang));
 }
 
 function browserLanguage() {
@@ -31,7 +40,7 @@ if (location.pathname === "/" && visit !== "reload" && visit !== "back_forward")
     saveChoice("en");
     lang = "en";
   } else {
-    // Following a link within / must not redirect when cookies are blocked.
+    // Following a link within / must not redirect when saving is blocked.
     lang = readChoice() || (from === "/" ? "en" : browserLanguage());
   }
   if (lang !== "en") location.replace(`/${lang}/${location.search}${location.hash}`);

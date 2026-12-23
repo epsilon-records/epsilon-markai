@@ -158,7 +158,7 @@ The pages are published in English at `/`, Dutch at `/nl/` and German at `/de/`.
 Edit the text in `tools/site/messages/` or the templates in `tools/site/`, run
 `python3 tools/site_pages.py` and `python3 tools/site_examples.py`, and commit the
 output. Do not edit the generated HTML or `sitemap.xml` by hand. `website/lang.js`
-saves the visitor's choice in the `eps_lang` cookie and picks a language on `/`.
+saves the visitor's choice as `eps_lang` in a cookie and `localStorage`, and picks a language on `/`.
 
 Netlify reads response headers from `website/_headers`. The content security
 policy blocks inline scripts and styles, so keep both in separate files. The

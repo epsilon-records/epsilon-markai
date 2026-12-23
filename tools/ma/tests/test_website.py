@@ -124,9 +124,13 @@ def test_language_metadata(lang):
 
 def test_language_choice():
     script = (SITE / "lang.js").read_text(encoding="utf-8")
-    assert "eps_lang=${lang}; Path=/; Max-Age=31536000; SameSite=Lax; Secure" in script
+    assert "`eps_lang=${lang}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`" in script
+    assert 'location.protocol === "https:" ? "; Secure" : ""' in script
+    assert 'localStorage.setItem("eps_lang", lang)' in script
+    assert "Domain=" not in script
     assert json.loads(re.search(r"const languages = (\[.*?\]);", script).group(1)) == list(FOLDERS)
-    assert "document.cookie" not in (SITE / "site.js").read_text(encoding="utf-8")
+    other = (SITE / "site.js").read_text(encoding="utf-8")
+    assert "document.cookie" not in other and "localStorage" not in other
     rules = [line.split() for line in (SITE / "_redirects").read_text(encoding="utf-8").splitlines() if line[:1] == "/"]
     assert rules == [[f"/{lang}/*", f"/{lang}/404.html", "404"] for lang in FOLDERS if lang != "en"]
 
