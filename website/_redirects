@@ -1,0 +1,3 @@
+# Existing files win over these rules, so they only choose the 404 page. Other paths use /404.html.
+/nl/* /nl/404.html 404
+/de/* /de/404.html 404

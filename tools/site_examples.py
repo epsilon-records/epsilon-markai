@@ -4,8 +4,10 @@ from pathlib import Path
 
 from ma.parser import parse_document
 
+ROOT = Path(__file__).resolve().parents[1]
+
 examples = [
-    ("Release notes", "release.md", """# Release notes
+    ("release", "release.md", """# Release notes
 
 Search now works offline.
 
@@ -13,38 +15,37 @@ Search now works offline.
 @ai:end
 @ai: /review focus="clarity"
 
-Try it in airplane mode.""",
-     "Define /review before calling it. The parser extracts the request. A separate tool would perform the review."),
-    ("JSON block", "guide.md", """# Getting started
+Try it in airplane mode."""),
+    ("json", "guide.md", """# Getting started
 
 @ai:cmd
 {"task": "summarize", "words": 50}
 @ai:end
 
-Start with the command line.""",
-     "A cmd block carries a JSON object in the instruction’s data field."),
-    ("Code fences", "tutorial.md", """# Include syntax
+Start with the command line."""),
+    ("fences", "tutorial.md", """# Include syntax
 
 ```markdown
 @ai: include="example.ma"
 ```
 
-@ai: include="rules.ma" """.rstrip(),
-     "Fenced examples stay in the Markdown. The parser records the include outside the fence without opening the file."),
+@ai: include="rules.ma" """.rstrip()),
 ]
 
 
-def render():
+def render(lang="en"):
+    messages = json.loads((ROOT / f"tools/site/messages/{lang}.json").read_text(encoding="utf-8"))
     rows = []
-    for title, filename, source, note in examples:
+    for key, filename, source in examples:
         instructions, remaining = parse_document(source.splitlines(keepends=True))
         if len(instructions) != 1:
             raise ValueError(f"Expected one instruction in {filename}")
-        rows.append(dict(title=title, filename=filename, source=source, note=note,
+        rows.append(dict(title=messages[f"example_{key}_title"], filename=filename,
+                         source=source, note=messages[f"example_{key}_note"],
                          instructions=instructions, prose="".join(remaining)))
     return "const examples = " + json.dumps(rows, indent=2, ensure_ascii=False) + ";\n"
 
 
 if __name__ == "__main__":
-    target = Path(__file__).resolve().parents[1] / "website" / "examples.js"
-    target.write_text(render(), encoding="utf-8")
+    for lang, folder in (("en", ""), ("nl", "nl/"), ("de", "de/")):
+        (ROOT / f"website/{folder}examples.js").write_text(render(lang), encoding="utf-8")

@@ -1,0 +1,72 @@
+MarkAI — Write AI instructions in Markdown
+Use @ai: lines to write instructions alongside Markdown prose. Explore parser examples and extract structured commands locally with MarkAI for Python.
+Skip to content
+Main
+MarkAI
+Examples
+Quickstart
+Specification ↗
+GitHub ↗
+Open source · MIT license
+Markdown for
+the agentic era.
+Write instructions for AI agents right in your Markdown. MarkAI extracts structured commands and leaves the prose for your readers.
+Get started
+→
+See examples
+↓
+A Markdown page, an orange @ai: instruction layer and a terminal stacked together
+Parser examples
+One file, two views.
+Example
+Choose example
+release.md
+Copy
+# Release notes
+
+Search now works offline.
+
+@ai:def /review
+@ai:end
+@ai: /review focus="clarity"
+
+Try it in airplane mode.
+Markdown
+Markdown
+Instructions
+# Release notes
+
+Search now works offline.
+
+
+Try it in airplane mode.
+Define /review before calling it. The parser extracts the request. A separate tool would perform the review.
+Showing the original file and extracted Markdown.
+Read all examples and structured output
+.
+Quickstart
+Parse your first document.
+With Python 3.11+ and Poetry installed, run these commands in a terminal.
+Terminal
+Copy
+git clone https://github.com/epsilon-records/markai.git
+cd markai
+poetry install
+poetry run python
+Paste this into the Python prompt. The parser returns instructions and the remaining Markdown without executing any commands.
+Python
+Copy
+from ma.parser import parse_document
+lines = ['# Release notes', '@ai:def /review', '@ai:end', '@ai: /review focus="clarity"']
+instructions, prose = parse_document(lines)
+print(instructions)
+print(prose)
+Explore the Python reference ↗
+MarkAI
+MIT License ↗
+Made with ❤️ by Epsilon
+Page not found · MarkAI
+MarkAI
+404
+Page not found
+Back to MarkAI

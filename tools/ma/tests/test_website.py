@@ -8,17 +8,50 @@ import runpy
 from pathlib import Path
 from urllib.robotparser import RobotFileParser
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[3]
-
-
-def test_examples_match_parser():
-    generator = runpy.run_path(str(ROOT / "tools/site_examples.py"))
-    published = (ROOT / "website/examples.js").read_text(encoding="utf-8")
-    assert published == generator["render"](), "Run python tools/site_examples.py"
-
-
 SITE = ROOT / "website"
 HOME = "https://markai.tools/"
+FOLDERS = {"en": "", "nl": "nl/", "de": "de/"}
+LOCALES = {"en": "en_US", "nl": "nl_NL", "de": "de_DE"}
+ALTERNATES = {lang: HOME + folder for lang, folder in FOLDERS.items()} | {"x-default": HOME}
+PAGES = [folder + name for folder in FOLDERS.values() for name in ("index.html", "404.html")]
+each_language = pytest.mark.parametrize("lang", FOLDERS)
+
+
+def messages(lang):
+    return json.loads((ROOT / f"tools/site/messages/{lang}.json").read_text(encoding="utf-8"))
+
+
+@each_language
+def test_examples_match_parser(lang):
+    generator = runpy.run_path(str(ROOT / "tools/site_examples.py"))
+    published = (SITE / FOLDERS[lang] / "examples.js").read_text(encoding="utf-8")
+    assert published == generator["render"](lang), "Run python tools/site_examples.py"
+
+
+def test_pages_match_generator():
+    files = runpy.run_path(str(ROOT / "tools/site_pages.py"))["render"]()
+    assert set(files) == {*PAGES, "sitemap.xml"}
+    for name, text in files.items():
+        assert "{{" not in text
+        assert (SITE / name).read_text(encoding="utf-8") == text, "Run python tools/site_pages.py"
+
+
+def test_catalogs():
+    english = messages("en")
+    templates = "".join((ROOT / "tools/site" / name).read_text() for name in ("index.html", "404.html"))
+    used = set(re.findall(r"\{\{(\w+)", templates)) | {key for key in english if key.startswith("example_")}
+    assert set(english) == used - {"lang", "languages", "path", "url", "hreflang", "og_locale", "selector"}
+    for lang in FOLDERS:
+        catalog = messages(lang)
+        assert list(catalog) == list(english)
+        for key, value in catalog.items():
+            assert value.strip() == value != ""
+            # Names and syntax stay as they are in every language.
+            for term in ("MarkAI", "Markdown", "@ai:", "/review", "cmd", "JSON", "Python 3.11+", "Poetry"):
+                assert value.count(term) == english[key].count(term), (lang, key, term)
 DOCS = "https://github.com/epsilon-records/markai/blob/main/"
 
 
@@ -31,21 +64,97 @@ class Page(HTMLParser):
         self.tags.append((tag, dict(attrs)))
 
 
-def test_discovery():
-    html = (SITE / "index.html").read_text()
+class Copy(HTMLParser):
+    """Collect what visitors read or hear, leaving out the language selector."""
+
+    def __init__(self):
+        super().__init__()
+        self.lines, self.skip = [], None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag in ("script", "style") or "languages" in attrs.get("class", ""):
+            self.skip = tag
+        if not self.skip:
+            self.lines += [attrs[key] for key in ("alt", "aria-label") if attrs.get(key)]
+            if attrs.get("name") == "description":
+                self.lines.append(attrs["content"])
+
+    def handle_endtag(self, tag):
+        if tag == self.skip:
+            self.skip = None
+
+    def handle_data(self, data):
+        if not self.skip and data.strip():
+            self.lines.append(data.strip())
+
+
+def test_english_copy_is_unchanged():
+    copy = Copy()
+    for name in ("index.html", "404.html"):
+        copy.feed((SITE / name).read_text(encoding="utf-8"))
+    # Update this file only when the English copy is meant to change.
+    expected = (Path(__file__).parent / "english_copy.txt").read_text(encoding="utf-8")
+    assert "\n".join(copy.lines) + "\n" == expected
+
+
+@each_language
+def test_language_metadata(lang):
+    html = (SITE / FOLDERS[lang] / "index.html").read_text(encoding="utf-8")
     page = Page()
     page.feed(html)
-    assert [a["href"] for _, a in page.tags if a.get("rel") == "canonical"] == [HOME]
+    assert next(a for tag, a in page.tags if tag == "html")["lang"] == lang
+    links = [a for tag, a in page.tags if tag == "link"]
+    assert {a["hreflang"]: a["href"] for a in links if a["rel"] == "alternate"} == ALTERNATES
+    metas = [(a.get("property"), a.get("content")) for tag, a in page.tags if tag == "meta"]
+    assert [value for key, value in metas if key == "og:locale"] == [LOCALES[lang]]
+    assert {value for key, value in metas if key == "og:locale:alternate"} == set(LOCALES.values()) - {LOCALES[lang]}
+    choices = [a for _, a in page.tags if "data-lang" in a]
+    assert [(a["data-lang"], a["lang"], a["hreflang"], a["href"]) for a in choices] == [
+        (code, code, code, "/" + folder) for code, folder in FOLDERS.items()]
+    assert [a["data-lang"] for a in choices if a.get("aria-current") == "page"] == [lang]
+    for name in ("English", "Nederlands", "Deutsch"):
+        assert html.count(f">{name}</a>") == 1
+    assert html.count(">Made with ❤️ by Epsilon</a>") == 1
+    assert '<script src="/lang.js"></script>' in html.split("<title>")[0]
+    missing = (SITE / FOLDERS[lang] / "404.html").read_text(encoding="utf-8")
+    assert f'<html lang="{lang}">' in missing
+    assert f'<a href="/{FOLDERS[lang]}">' in missing
+
+
+def test_language_choice():
+    script = (SITE / "lang.js").read_text()
+    assert "eps_lang=${lang}; Path=/; Max-Age=31536000; SameSite=Lax; Secure" in script
+    assert json.loads(re.search(r"const languages = (\[.*?\]);", script).group(1)) == list(FOLDERS)
+    assert "document.cookie" not in (SITE / "site.js").read_text()
+    rules = [line.split() for line in (SITE / "_redirects").read_text().splitlines() if line[:1] == "/"]
+    assert rules == [[f"/{lang}/*", f"/{lang}/404.html", "404"] for lang in FOLDERS if lang != "en"]
+
+
+@each_language
+def test_discovery(lang):
+    home = ALTERNATES[lang]
+    html = (SITE / FOLDERS[lang] / "index.html").read_text(encoding="utf-8")
+    page = Page()
+    page.feed(html)
+    assert [a["href"] for _, a in page.tags if a.get("rel") == "canonical"] == [home]
     meta = {a.get("property") or a.get("name"): a["content"]
             for tag, a in page.tags if tag == "meta" and "content" in a}
     title = re.search(r"<title>(.*?)</title>", html).group(1)
     data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1))
     assert data["@context"] == "https://schema.org"
     nodes = {node["@type"]: node for node in data["@graph"]}
-    assert set(nodes) == {"WebSite", "Organization", "SoftwareSourceCode"}
+    assert set(nodes) == {"WebSite", "WebPage", "Organization", "SoftwareSourceCode"}
     site, code = nodes["WebSite"], nodes["SoftwareSourceCode"]
     assert site["name"] == code["name"] == "MarkAI"
-    assert site["url"] == code["url"] == meta["og:url"] == HOME
+    assert site["url"] == code["url"] == HOME
+    assert site["inLanguage"] == list(FOLDERS)
+    webpage = nodes["WebPage"]
+    assert webpage["url"] == meta["og:url"] == home
+    assert webpage["inLanguage"] == lang
+    assert webpage["name"] == title == messages(lang)["title"]
+    assert webpage["description"] == meta["description"]
+    assert webpage["isPartOf"] == {"@id": site["@id"]}
     assert site["description"] == meta["description"]
     assert code["description"] in html.split("<body>")[1]
     assert code["codeRepository"] == DOCS.split("/blob")[0]
@@ -77,29 +186,36 @@ def test_discovery():
     ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
     tree = ET.parse(SITE / "sitemap.xml").getroot()
     assert tree.tag == ns + "urlset"
-    assert [url.findtext(ns + "loc") for url in tree] == [HOME]
+    assert [url.findtext(ns + "loc") for url in tree] == [HOME + folder for folder in FOLDERS.values()]
+    for url in tree:
+        alternates = url.findall("{http://www.w3.org/1999/xhtml}link")
+        assert all(link.get("rel") == "alternate" for link in alternates)
+        assert {link.get("hreflang"): link.get("href") for link in alternates} == ALTERNATES
     guide = (SITE / "llms.txt").read_text()
     assert guide.startswith("# MarkAI\n\n> ")
     links = re.findall(r"\]\((.*?)\)", guide)
-    assert set(links) == {HOME, DOCS + "SPEC.md", DOCS + "tools/ma/README.md"}
+    assert set(links) == {*ALTERNATES.values(), DOCS + "SPEC.md", DOCS + "tools/ma/README.md"}
     ids = {a["id"] for _, a in page.tags if "id" in a}
     for _, attrs in page.tags:
         link = attrs.get("href") or attrs.get("src")
-        if not link or link in ("#", "./", HOME, DOCS.split("/blob")[0]):
+        if not link or link in ("#", *ALTERNATES.values(), DOCS.split("/blob")[0]):
             continue
         if link.startswith("#"):
             assert link[1:] in ids
         elif link.startswith(DOCS):
             assert (ROOT / link[len(DOCS):]).is_file()
         elif not link.startswith("https://"):
-            assert (SITE / link.lstrip("/")).is_file()
-    for link in links[1:]:
+            assert link.startswith("/")
+            target = SITE / link.lstrip("/")
+            assert (target / "index.html" if link.endswith("/") else target).is_file()
+    for link in set(links) - set(ALTERNATES.values()):
         assert (ROOT / link.removeprefix(DOCS)).is_file()
 
 
-def test_static_example():
-    html = (SITE / "index.html").read_text()
-    first = json.loads((SITE / "examples.js").read_text().split(" = ", 1)[1].strip().rstrip(";"))[0]
+@each_language
+def test_static_example(lang):
+    html = (SITE / FOLDERS[lang] / "index.html").read_text(encoding="utf-8")
+    first = json.loads((SITE / FOLDERS[lang] / "examples.js").read_text(encoding="utf-8").split(" = ", 1)[1].strip().rstrip(";"))[0]
     for element, field in (("input", "source"), ("output", "prose"), ("note", "note"), ("filename", "filename")):
         assert re.search(fr'id="{element}"[^>]*>(.*?)<', html, re.S).group(1) == first[field]
 
@@ -118,7 +234,7 @@ def test_icons_and_manifest():
         assert png_size(icon["src"].lstrip("/")) == size
     assert png_size("apple-touch-icon.png") == (180, 180)
     assert (SITE / "favicon.ico").read_bytes().startswith(b"\0\0\1\0")
-    for name in ("index.html", "404.html"):
+    for name in PAGES:
         page = Page()
         page.feed((SITE / name).read_text())
         colors = [a["content"] for _, a in page.tags if a.get("name") == "theme-color"]
@@ -132,7 +248,7 @@ def test_humans():
     for value in ("Nathaniel Houk", "Epsilon Records", "hello@epsilonrecords.com", "MarkAI"):
         assert value in team
     assert re.search(r"^\tLast update: \d{4}/\d\d/\d\d$", site, re.M)
-    for name in ("index.html", "404.html"):
+    for name in PAGES:
         page = Page()
         page.feed((SITE / name).read_text())
         authors = [a for _, a in page.tags if a.get("rel") == "author"]
@@ -141,7 +257,7 @@ def test_humans():
 
 def test_page_structure():
     titles = []
-    for name in ("index.html", "404.html"):
+    for name in PAGES:
         html = (SITE / name).read_text()
         page = Page()
         page.feed(html)
@@ -154,8 +270,8 @@ def test_page_structure():
             if tag == "img":
                 assert "alt" in attrs and attrs["width"] and attrs["height"]
         robots = [a["content"] for _, a in page.tags if a.get("name") == "robots"]
-        assert robots == (["noindex"] if name == "404.html" else [])
-        if name == "index.html":
+        assert robots == (["noindex"] if name.endswith("404.html") else [])
+        if name.endswith("index.html"):
             links = [a["href"] for tag, a in page.tags if tag == "a"]
             main = next(a for tag, a in page.tags if tag == "main")
             assert links[0] == "#" + main["id"]
@@ -185,7 +301,7 @@ def test_security_headers():
     assert csp["default-src"] == csp["base-uri"] == csp["frame-ancestors"] == "'none'"
     assert csp["script-src"] == csp["style-src"] == csp["img-src"] == csp["manifest-src"] == "'self'"
     # The policy blocks inline code, so the pages must not contain any.
-    for name in ("index.html", "404.html"):
+    for name in PAGES:
         page = Page()
         page.feed((SITE / name).read_text())
         for tag, attrs in page.tags:
