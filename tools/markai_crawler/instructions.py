@@ -138,14 +138,25 @@ def resolve(files, commit, repository, limits, edited=None):
                         problem(path, line, "instruction-count")
                     full = True
                     continue
-                result.instructions.append(Instruction(
-                    item["command"], item["attributes"], path, line, commit, origin,
-                    edited.get(path, 0)))
+                result.instructions.append(
+                    Instruction(
+                        item["command"],
+                        item["attributes"],
+                        path,
+                        line,
+                        commit,
+                        origin,
+                        edited.get(path, 0),
+                    )
+                )
         heights[path] = height
         return height
 
-    roots = [p for p in sorted(files) if matches(p, repository.instruction_globs)
-             and not matches(p, repository.exclude_globs)]
+    roots = [
+        p
+        for p in sorted(files)
+        if matches(p, repository.instruction_globs) and not matches(p, repository.exclude_globs)
+    ]
     for path in roots:
         if path not in heights:
             visit(path, (path,), None)
@@ -156,13 +167,15 @@ def resolve(files, commit, repository, limits, edited=None):
 
     # Priority instructions go first, in document order, as in ma.core.
     result.instructions.sort(
-        key=lambda i: i.attributes.get("preempt", i.attributes.get("prio")) != "true")
+        key=lambda i: i.attributes.get("preempt", i.attributes.get("prio")) != "true"
+    )
     return result
 
 
 @dataclass(frozen=True)
 class UpdateDocs:
     """A validated /update_docs call."""
+
     instruction: Instruction
     paths: tuple[str, ...]
     purpose: str
@@ -170,10 +183,14 @@ class UpdateDocs:
     def allows(self, path, repository):
         """Explain why this call may not write path, or return None."""
         return (
-            path_problem(path) or protected_problem(path)
-            or (None if matches(path, repository.doc_globs)
+            path_problem(path)
+            or protected_problem(path)
+            or (
+                None
+                if matches(path, repository.doc_globs)
                 and not matches(path, repository.exclude_globs)
-                else "outside the configured documentation paths")
+                else "outside the configured documentation paths"
+            )
             or (None if matches(path, self.paths) else "outside the instruction's paths")
         )
 
@@ -185,8 +202,16 @@ def plan(instruction, repository):
     attributes = instruction.attributes
     if "ring0" in (attributes.get("security"), attributes.get("sec")):
         return None, 'security="ring0" needs a person'
-    unknown = set(attributes) - {"paths", "purpose", "locked", "lock", "prio", "preempt",
-                                 "sec", "security"}
+    unknown = set(attributes) - {
+        "paths",
+        "purpose",
+        "locked",
+        "lock",
+        "prio",
+        "preempt",
+        "sec",
+        "security",
+    }
     if unknown:
         return None, f"unknown attribute: {', '.join(sorted(unknown))}"
     patterns = tuple(p.strip() for p in attributes.get("paths", "").split(",") if p.strip())
@@ -205,7 +230,7 @@ def locked_directives(text):
     """Return locked definitions and calls as (parsed, exact source) pairs."""
     lines = split_lines(text)
     return [
-        (kind, json.dumps(item, sort_keys=True), "\n".join(lines[first - 1:last]))
+        (kind, json.dumps(item, sort_keys=True), "\n".join(lines[first - 1 : last]))
         for kind, item, first, last in parse_text(text)[0]
         if _flag(item["attributes"], "locked", "lock")
     ]

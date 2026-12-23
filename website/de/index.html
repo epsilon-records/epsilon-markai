@@ -1,112 +1,157 @@
 <!doctype html>
 <html lang="de">
-<head>
-<meta charset="utf-8">
-<script src="/lang.js"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MarkAI — KI-Anweisungen in Markdown schreiben</title>
-<meta name="description" content="Schreibe Anweisungen in Zeilen mit @ai: neben deinen Markdown-Text. Sieh dir Parser-Beispiele an und extrahiere strukturierte Befehle lokal mit MarkAI für Python.">
-<meta name="theme-color" content="#fbf9f2">
-<link rel="canonical" href="https://markai.tools/de/">
-<link rel="alternate" hreflang="en" href="https://markai.tools/">
+  <head>
+    <meta charset="utf-8" />
+    <script src="/lang.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MarkAI — KI-Anweisungen in Markdown schreiben</title>
+    <meta name="description" content="Schreibe Anweisungen in Zeilen mit @ai: neben deinen Markdown-Text. Sieh dir Parser-Beispiele an und extrahiere strukturierte Befehle lokal mit MarkAI für Python." />
+    <meta name="theme-color" content="#fbf9f2" />
+    <link rel="canonical" href="https://markai.tools/de/" />
+    <link rel="alternate" hreflang="en" href="https://markai.tools/">
 <link rel="alternate" hreflang="nl" href="https://markai.tools/nl/">
 <link rel="alternate" hreflang="de" href="https://markai.tools/de/">
 <link rel="alternate" hreflang="x-default" href="https://markai.tools/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="MarkAI">
-<meta property="og:url" content="https://markai.tools/de/">
-<meta property="og:locale" content="de_DE">
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MarkAI" />
+    <meta property="og:url" content="https://markai.tools/de/" />
+    <meta property="og:locale" content="de_DE">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="nl_NL">
-<meta property="og:title" content="MarkAI — KI-Anweisungen in Markdown schreiben">
-<meta property="og:description" content="Schreibe Anweisungen in Zeilen mit @ai: neben deinen Markdown-Text. Sieh dir Parser-Beispiele an und extrahiere strukturierte Befehle lokal mit MarkAI für Python.">
-<meta property="og:image" content="https://markai.tools/share.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MarkAI — KI-Anweisungen in Markdown schreiben">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="MarkAI — KI-Anweisungen in Markdown schreiben">
-<meta name="twitter:description" content="Schreibe Anweisungen in Zeilen mit @ai: neben deinen Markdown-Text. Sieh dir Parser-Beispiele an und extrahiere strukturierte Befehle lokal mit MarkAI für Python.">
-<meta name="twitter:image" content="https://markai.tools/share.png">
-<meta name="twitter:image:alt" content="MarkAI — KI-Anweisungen in Markdown schreiben">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": "https://markai.tools/#website",
-      "name": "MarkAI",
-      "url": "https://markai.tools/",
-      "description": "Schreibe Anweisungen in Zeilen mit @ai: neben deinen Markdown-Text. Sieh dir Parser-Beispiele an und extrahiere strukturierte Befehle lokal mit MarkAI für Python.",
-      "inLanguage": ["en", "nl", "de"],
-      "publisher": { "@id": "https://epsilonrecords.com/#organization" }
-    },
-    {
-      "@type": "WebPage",
-      "@id": "https://markai.tools/de/#webpage",
-      "name": "MarkAI — KI-Anweisungen in Markdown schreiben",
-      "url": "https://markai.tools/de/",
-      "description": "Schreibe Anweisungen in Zeilen mit @ai: neben deinen Markdown-Text. Sieh dir Parser-Beispiele an und extrahiere strukturierte Befehle lokal mit MarkAI für Python.",
-      "inLanguage": "de",
-      "isPartOf": { "@id": "https://markai.tools/#website" }
-    },
-    {
-      "@type": "Organization",
-      "@id": "https://epsilonrecords.com/#organization",
-      "name": "Epsilon Records",
-      "url": "https://epsilonrecords.com/",
-      "sameAs": ["https://github.com/epsilon-records"]
-    },
-    {
-      "@type": "SoftwareSourceCode",
-      "@id": "https://markai.tools/#code",
-      "name": "MarkAI",
-      "url": "https://markai.tools/",
-      "description": "MarkAI extrahiert strukturierte Befehle und lässt den Fließtext für deine Leserschaft stehen.",
-      "codeRepository": "https://github.com/epsilon-records/markai",
-      "programmingLanguage": "Python",
-      "runtimePlatform": "Python 3.11+",
-      "license": "https://github.com/epsilon-records/markai/blob/main/LICENSE",
-      "publisher": { "@id": "https://epsilonrecords.com/#organization" }
-    }
-  ]
-}
-</script>
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/mark.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/site.webmanifest">
-<link rel="author" href="/humans.txt" type="text/plain">
-<link rel="stylesheet" href="/style.css">
-<script defer src="/de/examples.js"></script>
-<script defer src="/site.js"></script>
-</head>
-<body>
-<a class="skip" href="#main">Zum Inhalt springen</a>
-<header>
-<nav class="languages wrap" aria-label="Sprache"><a href="/" lang="en" hreflang="en" data-lang="en">English</a><a href="/nl/" lang="nl" hreflang="nl" data-lang="nl">Nederlands</a><a href="/de/" lang="de" hreflang="de" data-lang="de" aria-current="page">Deutsch</a></nav>
-<nav class="wrap" aria-label="Hauptmenü">
-<a class="brand" href="/de/"><img src="/mark.svg" alt="" width="34" height="34">MarkAI</a>
-<a href="#examples">Beispiele</a><a href="#start">Schnellstart</a>
-<a class="spec" href="https://github.com/epsilon-records/markai/blob/main/SPEC.md" hreflang="en">Spezifikation ↗</a>
-<a class="github" href="https://github.com/epsilon-records/markai">GitHub ↗</a>
-</nav></header>
-<main id="main" tabindex="-1">
-<section class="hero wrap">
-<div><div class="label"><i></i> Open Source · MIT-Lizenz</div>
-<h1>Markdown für<br><em>das Zeitalter der Agenten.</em></h1>
-<p>Schreibe Anweisungen für KI-Agenten direkt in dein Markdown. MarkAI extrahiert strukturierte Befehle und lässt den Fließtext für deine Leserschaft stehen.</p>
-<div class="actions"><a class="button" href="#start">Loslegen <span>→</span></a><a class="button light" href="#examples">Beispiele ansehen <span>↓</span></a></div>
-</div>
-<img class="stack" src="/stack.svg" alt="Eine Markdown-Seite, eine orangefarbene Anweisungsebene mit @ai: und ein Terminal, übereinandergestapelt" width="560" height="460" fetchpriority="high">
-</section>
-<section class="demo" id="examples"><div class="wrap">
-<div class="label"><i></i> Parser-Beispiele</div>
-<div class="row"><h2>Eine Datei, zwei Ansichten.</h2>
-<label hidden>Beispiel <select id="example" aria-label="Beispiel auswählen"></select></label></div>
-<div class="panes">
-<div><div class="bar"><span id="filename">release.md</span><button hidden data-copy="input" data-copied="Kopiert!" data-selected="Ausgewählt">Kopieren</button></div><pre lang="en" id="input"># Release notes
+    <meta property="og:title" content="MarkAI — KI-Anweisungen in Markdown schreiben" />
+    <meta property="og:description" content="Schreibe Anweisungen in Zeilen mit @ai: neben deinen Markdown-Text. Sieh dir Parser-Beispiele an und extrahiere strukturierte Befehle lokal mit MarkAI für Python." />
+    <meta property="og:image" content="https://markai.tools/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="MarkAI — KI-Anweisungen in Markdown schreiben" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="MarkAI — KI-Anweisungen in Markdown schreiben" />
+    <meta name="twitter:description" content="Schreibe Anweisungen in Zeilen mit @ai: neben deinen Markdown-Text. Sieh dir Parser-Beispiele an und extrahiere strukturierte Befehle lokal mit MarkAI für Python." />
+    <meta name="twitter:image" content="https://markai.tools/share.png" />
+    <meta name="twitter:image:alt" content="MarkAI — KI-Anweisungen in Markdown schreiben" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://markai.tools/#website",
+            "name": "MarkAI",
+            "url": "https://markai.tools/",
+            "description": "Schreibe Anweisungen in Zeilen mit @ai: neben deinen Markdown-Text. Sieh dir Parser-Beispiele an und extrahiere strukturierte Befehle lokal mit MarkAI für Python.",
+            "inLanguage": ["en", "nl", "de"],
+            "publisher": { "@id": "https://epsilonrecords.com/#organization" }
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://markai.tools/de/#webpage",
+            "name": "MarkAI — KI-Anweisungen in Markdown schreiben",
+            "url": "https://markai.tools/de/",
+            "description": "Schreibe Anweisungen in Zeilen mit @ai: neben deinen Markdown-Text. Sieh dir Parser-Beispiele an und extrahiere strukturierte Befehle lokal mit MarkAI für Python.",
+            "inLanguage": "de",
+            "isPartOf": { "@id": "https://markai.tools/#website" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://epsilonrecords.com/#organization",
+            "name": "Epsilon Records",
+            "url": "https://epsilonrecords.com/",
+            "sameAs": ["https://github.com/epsilon-records"]
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "@id": "https://markai.tools/#code",
+            "name": "MarkAI",
+            "url": "https://markai.tools/",
+            "description": "MarkAI extrahiert strukturierte Befehle und lässt den Fließtext für deine Leserschaft stehen.",
+            "codeRepository": "https://github.com/epsilon-records/markai",
+            "programmingLanguage": "Python",
+            "runtimePlatform": "Python 3.11+",
+            "license": "https://github.com/epsilon-records/markai/blob/main/LICENSE",
+            "publisher": { "@id": "https://epsilonrecords.com/#organization" }
+          }
+        ]
+      }
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="author" href="/humans.txt" type="text/plain" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/de/examples.js"></script>
+    <script defer src="/site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Zum Inhalt springen</a>
+    <header>
+      <nav class="languages wrap" aria-label="Sprache">
+        <a href="/" lang="en" hreflang="en" data-lang="en">English</a><a href="/nl/" lang="nl" hreflang="nl" data-lang="nl">Nederlands</a><a href="/de/" lang="de" hreflang="de" data-lang="de" aria-current="page">Deutsch</a>
+      </nav>
+      <nav class="wrap" aria-label="Hauptmenü">
+        <a class="brand" href="/de/"
+          ><img src="/mark.svg" alt="" width="34" height="34" />MarkAI</a
+        >
+        <a href="#examples">Beispiele</a
+        ><a href="#start">Schnellstart</a>
+        <a
+          class="spec"
+          href="https://github.com/epsilon-records/markai/blob/main/SPEC.md"
+          hreflang="en"
+          >Spezifikation ↗</a
+        >
+        <a class="github" href="https://github.com/epsilon-records/markai"
+          >GitHub ↗</a
+        >
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero wrap">
+        <div>
+          <div class="label"><i></i> Open Source · MIT-Lizenz</div>
+          <h1>Markdown für<br /><em>das Zeitalter der Agenten.</em></h1>
+          <p>Schreibe Anweisungen für KI-Agenten direkt in dein Markdown. MarkAI extrahiert strukturierte Befehle und lässt den Fließtext für deine Leserschaft stehen.</p>
+          <div class="actions">
+            <a class="button" href="#start">Loslegen <span>→</span></a
+            ><a class="button light" href="#examples"
+              >Beispiele ansehen <span>↓</span></a
+            >
+          </div>
+        </div>
+        <img
+          class="stack"
+          src="/stack.svg"
+          alt="Eine Markdown-Seite, eine orangefarbene Anweisungsebene mit @ai: und ein Terminal, übereinandergestapelt"
+          width="560"
+          height="460"
+          fetchpriority="high"
+        />
+      </section>
+      <section class="demo" id="examples">
+        <div class="wrap">
+          <div class="label"><i></i> Parser-Beispiele</div>
+          <div class="row">
+            <h2>Eine Datei, zwei Ansichten.</h2>
+            <label hidden
+              >Beispiel
+              <select id="example" aria-label="Beispiel auswählen"></select
+            ></label>
+          </div>
+          <div class="panes">
+            <div>
+              <div class="bar">
+                <span id="filename">release.md</span
+                ><button
+                  hidden
+                  data-copy="input"
+                  data-copied="Kopiert!"
+                  data-selected="Ausgewählt"
+                >
+                  Kopieren
+                </button>
+              </div>
+              <pre lang="en" id="input">
+# Release notes
 
 Search now works offline.
 
@@ -114,35 +159,89 @@ Search now works offline.
 @ai:end
 @ai: /review focus="clarity"
 
-Try it in airplane mode.</pre></div>
-<div><div class="bar" id="options"><span id="fallback">Markdown</span><button hidden aria-pressed="true" id="prose">Markdown</button><button hidden aria-pressed="false" id="json">Anweisungen</button></div><pre lang="en" id="output" aria-live="polite"># Release notes
+Try it in airplane mode.</pre>
+            </div>
+            <div>
+              <div class="bar" id="options">
+                <span id="fallback">Markdown</span
+                ><button hidden aria-pressed="true" id="prose">Markdown</button
+                ><button hidden aria-pressed="false" id="json">
+                  Anweisungen
+                </button>
+              </div>
+              <pre lang="en" id="output" aria-live="polite">
+# Release notes
 
 Search now works offline.
 
 
-Try it in airplane mode.</pre></div>
-</div>
-<p id="note">Definiere /review, bevor du es aufrufst. Der Parser extrahiert die Anfrage. Für das Review wäre ein separates Tool zuständig.</p>
-<noscript><p>Hier siehst du die Originaldatei und das extrahierte Markdown. <a href="/de/examples.js">Alle Beispiele und die strukturierte Ausgabe lesen</a>.</p></noscript>
-</div></section>
-<section class="wrap start" id="start">
-<div class="label"><i></i> Schnellstart</div>
-<h2>Parse dein erstes Dokument.</h2>
-<p>Führe diese Befehle in einem Terminal aus. Python 3.11+ und Poetry müssen installiert sein.</p>
-<article><div class="bar">Terminal<button hidden data-copy="install" data-copied="Kopiert!" data-selected="Ausgewählt">Kopieren</button></div>
-<pre id="install">git clone https://github.com/epsilon-records/markai.git
+Try it in airplane mode.</pre>
+            </div>
+          </div>
+          <p id="note">Definiere /review, bevor du es aufrufst. Der Parser extrahiert die Anfrage. Für das Review wäre ein separates Tool zuständig.</p>
+          <noscript
+            ><p>
+              Hier siehst du die Originaldatei und das extrahierte Markdown.
+              <a href="/de/examples.js">Alle Beispiele und die strukturierte Ausgabe lesen</a>.
+            </p></noscript
+          >
+        </div>
+      </section>
+      <section class="wrap start" id="start">
+        <div class="label"><i></i> Schnellstart</div>
+        <h2>Parse dein erstes Dokument.</h2>
+        <p>Führe diese Befehle in einem Terminal aus. Python 3.11+ und Poetry müssen installiert sein.</p>
+        <article>
+          <div class="bar">
+            Terminal<button
+              hidden
+              data-copy="install"
+              data-copied="Kopiert!"
+              data-selected="Ausgewählt"
+            >
+              Kopieren
+            </button>
+          </div>
+          <pre id="install">
+git clone https://github.com/epsilon-records/markai.git
 cd markai
 poetry install
-poetry run python</pre></article>
-<p>Füge das in den Python-Prompt ein. Der Parser gibt die Anweisungen und das übrige Markdown zurück, ohne Befehle auszuführen.</p>
-<article><div class="bar">Python<button hidden data-copy="python" data-copied="Kopiert!" data-selected="Ausgewählt">Kopieren</button></div>
-<pre id="python">from ma.parser import parse_document
+poetry run python</pre>
+        </article>
+        <p>Füge das in den Python-Prompt ein. Der Parser gibt die Anweisungen und das übrige Markdown zurück, ohne Befehle auszuführen.</p>
+        <article>
+          <div class="bar">
+            Python<button
+              hidden
+              data-copy="python"
+              data-copied="Kopiert!"
+              data-selected="Ausgewählt"
+            >
+              Kopieren
+            </button>
+          </div>
+          <pre id="python">
+from ma.parser import parse_document
 lines = ['# Release notes', '@ai:def /review', '@ai:end', '@ai: /review focus="clarity"']
 instructions, prose = parse_document(lines)
 print(instructions)
-print(prose)</pre></article>
-<a href="https://github.com/epsilon-records/markai/blob/main/tools/ma/README.md" hreflang="en">Zur Python-Referenz ↗</a>
-</section>
-</main>
-<footer class="wrap"><a class="brand" href="#"><img src="/mark.svg" alt="" width="28" height="28">MarkAI</a><a href="https://github.com/epsilon-records/markai/blob/main/LICENSE" hreflang="en">MIT-Lizenz ↗</a><a href="https://madebyepsilon.com/">Made with ❤️ by Epsilon</a></footer>
-</body></html>
+print(prose)</pre>
+        </article>
+        <a
+          href="https://github.com/epsilon-records/markai/blob/main/tools/ma/README.md"
+          hreflang="en"
+          >Zur Python-Referenz ↗</a
+        >
+      </section>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="#"
+        ><img src="/mark.svg" alt="" width="28" height="28" />MarkAI</a
+      ><a
+        href="https://github.com/epsilon-records/markai/blob/main/LICENSE"
+        hreflang="en"
+        >MIT-Lizenz ↗</a
+      ><a href="https://madebyepsilon.com/">Made with ❤️ by Epsilon</a>
+    </footer>
+  </body>
+</html>

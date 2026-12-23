@@ -21,8 +21,9 @@ def find_open(github, repository, prefix, state):
     if not pulls:
         return None
     if len(pulls) > 1:
-        raise HumanCommits("several crawler pull requests are open: "
-                           + ", ".join(f"#{p.number}" for p in pulls))
+        raise HumanCommits(
+            "several crawler pull requests are open: " + ", ".join(f"#{p.number}" for p in pulls)
+        )
     if pulls[0].head not in state.pushed:
         raise HumanCommits(f"pull request #{pulls[0].number} has commits from someone else")
     return pulls[0]
@@ -44,31 +45,55 @@ def describe(outcomes, base, files, complete):
         "",
     ]
     if not complete:
-        lines += ["**The run stopped at a limit or error, so some instructions are not covered.**", ""]
+        lines += [
+            "**The run stopped at a limit or error, so some instructions are not covered.**",
+            "",
+        ]
     lines += ["Instructions carried out:", ""]
-    text = "\n".join(f"{o['location']} (pass {o['pass']}): {o['purpose']}\n  {o['summary']}"
-                     for o in outcomes)
-    lines += [quote("[withheld: looks like a credential]" if find_secrets(text, strict=True)
-                    else text), "", "Files changed:", "", quote("\n".join(sorted(files))), "",
-              "The crawler replaces its own commit when the default branch changes. It stops "
-              "updating this pull request once anyone else pushes to the branch. It never merges."]
+    text = "\n".join(
+        f"{o['location']} (pass {o['pass']}): {o['purpose']}\n  {o['summary']}" for o in outcomes
+    )
+    lines += [
+        quote("[withheld: looks like a credential]" if find_secrets(text, strict=True) else text),
+        "",
+        "Files changed:",
+        "",
+        quote("\n".join(sorted(files))),
+        "",
+        "The crawler replaces its own commit when the default branch changes. It stops "
+        "updating this pull request once anyone else pushes to the branch. It never merges.",
+    ]
     return "\n".join(lines) + "\n"
 
 
-def publish(repo, github, repository, prefix, state, scan, files, permits, edit_limits,
-            known_hosts, body, pull):
+def publish(
+    repo,
+    github,
+    repository,
+    prefix,
+    state,
+    scan,
+    files,
+    permits,
+    edit_limits,
+    known_hosts,
+    body,
+    pull,
+):
     """Commit files on top of the scanned commit. Return (pull request URL, commit)."""
     for path, text in files.items():
         if not any(allows(path) is None for allows in permits):
             raise Rejected("a changed file is not covered by any instruction")
-        check_file(path, scan.files.get(path, ""), text, lambda _: None, scan, edit_limits,
-                   known_hosts)
+        check_file(
+            path, scan.files.get(path, ""), text, lambda _: None, scan, edit_limits, known_hosts
+        )
     check_totals(scan.files, files, edit_limits)
 
     commit = repo.commit_files(scan.commit, files, f"docs: {TITLE}\n\n{TRAILER}\n")
     changes = repo.changes(scan.commit, commit)
     if {path for *_, path in changes} != set(files) or any(
-            new_mode != "100644" or status not in "AM" for _, new_mode, status, _ in changes):
+        new_mode != "100644" or status not in "AM" for _, new_mode, status, _ in changes
+    ):
         raise Rejected("the commit does not match the validated files")
 
     if pull and repo.tree_of(commit) == _known_tree(repo, pull.head):
@@ -88,7 +113,9 @@ def publish(repo, github, repository, prefix, state, scan, files, permits, edit_
     if pull:
         github.update_pull_request(repository.name, pull.number, body)
         return pull.url, commit
-    return github.create_pull_request(repository.name, repository.branch, branch, TITLE, body), commit
+    return github.create_pull_request(
+        repository.name, repository.branch, branch, TITLE, body
+    ), commit
 
 
 def _known_tree(repo, commit):

@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Pinned formatters for scripts/check. They live here, not in the root, so that Netlify does not install them.",
+  "devDependencies": {
+    "prettier": "3.10.3"
+  }
+}

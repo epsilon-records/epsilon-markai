@@ -1,4 +1,5 @@
 """Regenerate the static pages and sitemap from tools/site/ with the standard library."""
+
 import json
 import re
 from html import escape
@@ -27,19 +28,24 @@ def markup(lang):
     path, locale, _ = LANGUAGES[lang]
     locales = [f'<meta property="og:locale" content="{locale}">'] + [
         f'<meta property="og:locale:alternate" content="{other}">'
-        for _, other, _ in LANGUAGES.values() if other != locale]
+        for _, other, _ in LANGUAGES.values()
+        if other != locale
+    ]
     return {
         "lang": lang,
         "path": path,
         "url": url(lang),
         "languages": json.dumps(list(LANGUAGES)),
-        "hreflang": "\n".join(f'<link rel="alternate" hreflang="{code}" href="{href}">'
-                              for code, href in ALTERNATES),
+        "hreflang": "\n".join(
+            f'<link rel="alternate" hreflang="{code}" href="{href}">' for code, href in ALTERNATES
+        ),
         "og_locale": "\n".join(locales),
         "selector": "".join(
             f'<a href="{target}" lang="{code}" hreflang="{code}" data-lang="{code}"'
-            + (' aria-current="page"' if code == lang else "") + f">{name}</a>"
-            for code, (target, _, name) in LANGUAGES.items()),
+            + (' aria-current="page"' if code == lang else "")
+            + f">{name}</a>"
+            for code, (target, _, name) in LANGUAGES.items()
+        ),
     }
 
 
@@ -60,18 +66,25 @@ def render_page(name, lang):
 
 
 def render_sitemap():
-    links = "".join(f'    <xhtml:link rel="alternate" hreflang="{code}" href="{href}"/>\n'
-                    for code, href in ALTERNATES)
+    links = "".join(
+        f'    <xhtml:link rel="alternate" hreflang="{code}" href="{href}"/>\n'
+        for code, href in ALTERNATES
+    )
     urls = "".join(f"  <url>\n    <loc>{url(lang)}</loc>\n{links}  </url>\n" for lang in LANGUAGES)
-    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
-            ' xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls + "</urlset>\n")
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
+        ' xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls + "</urlset>\n"
+    )
 
 
 def render():
     """Map each path under website/ to its generated text."""
-    files = {LANGUAGES[lang][0].lstrip("/") + name: render_page(name, lang)
-             for lang in LANGUAGES for name in ("index.html", "404.html")}
+    files = {
+        LANGUAGES[lang][0].lstrip("/") + name: render_page(name, lang)
+        for lang in LANGUAGES
+        for name in ("index.html", "404.html")
+    }
     return {**files, "sitemap.xml": render_sitemap()}
 
 

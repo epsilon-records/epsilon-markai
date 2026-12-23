@@ -25,7 +25,11 @@ class GitHub:
     def _run(self, *args, stdin=None):
         try:
             result = subprocess.run(
-                ["gh", *args], input=stdin, capture_output=True, text=True, cwd="/",
+                ["gh", *args],
+                input=stdin,
+                capture_output=True,
+                text=True,
+                cwd="/",
                 env={**self._env, "GH_PROMPT_DISABLED": "1", "GH_NO_UPDATE_NOTIFIER": "1"},
                 timeout=max(1, min(120, self._deadline())),
             )
@@ -40,17 +44,47 @@ class GitHub:
 
     def open_pull_requests(self, repository, base, prefix):
         """Open pull requests from this repository's own crawler branches."""
-        rows = json.loads(self._run(
-            "pr", "list", "-R", repository, "--state", "open", "--base", base, "--limit", "1000",
-            "--json", "number,headRefName,headRefOid,isCrossRepository,url"))
+        rows = json.loads(
+            self._run(
+                "pr",
+                "list",
+                "-R",
+                repository,
+                "--state",
+                "open",
+                "--base",
+                base,
+                "--limit",
+                "1000",
+                "--json",
+                "number,headRefName,headRefOid,isCrossRepository,url",
+            )
+        )
         return sorted(
-            (PullRequest(r["number"], r["headRefName"], r["headRefOid"], r["url"]) for r in rows
-             if not r["isCrossRepository"] and r["headRefName"].startswith(prefix + "/")),
-            key=lambda pull: pull.number)
+            (
+                PullRequest(r["number"], r["headRefName"], r["headRefOid"], r["url"])
+                for r in rows
+                if not r["isCrossRepository"] and r["headRefName"].startswith(prefix + "/")
+            ),
+            key=lambda pull: pull.number,
+        )
 
     def create_pull_request(self, repository, base, branch, title, body):
-        return self._run("pr", "create", "-R", repository, "--base", base, "--head", branch,
-                         "--title", title, "--body-file", "-", stdin=body).strip()
+        return self._run(
+            "pr",
+            "create",
+            "-R",
+            repository,
+            "--base",
+            base,
+            "--head",
+            branch,
+            "--title",
+            title,
+            "--body-file",
+            "-",
+            stdin=body,
+        ).strip()
 
     def update_pull_request(self, repository, number, body):
         self._run("pr", "edit", str(number), "-R", repository, "--body-file", "-", stdin=body)

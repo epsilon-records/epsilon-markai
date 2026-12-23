@@ -54,24 +54,44 @@ needed. Keep summary under 100 words, in plain sentences."""
 
 
 def _tool(name, description, properties):
-    return {"type": "function", "function": {
-        "name": name, "description": description,
-        "parameters": {"type": "object", "properties": properties,
-                       "required": list(properties), "additionalProperties": False}}}
+    return {
+        "type": "function",
+        "function": {
+            "name": name,
+            "description": description,
+            "parameters": {
+                "type": "object",
+                "properties": properties,
+                "required": list(properties),
+                "additionalProperties": False,
+            },
+        },
+    }
 
 
 _TEXT = {"type": "string"}
 TOOLS = [
-    _tool("read_files",
-          "Read files from the repository snapshot. Request several paths at once.",
-          {"paths": {"type": "array", "items": _TEXT}}),
-    _tool("propose_edits", "Give the final answer. Call it once, on its own.", {
-        "summary": _TEXT,
-        "edits": {"type": "array", "items": {
-            "type": "object",
-            "properties": {"path": _TEXT, "old_text": _TEXT, "new_text": _TEXT},
-            "required": ["path", "old_text", "new_text"],
-            "additionalProperties": False}}}),
+    _tool(
+        "read_files",
+        "Read files from the repository snapshot. Request several paths at once.",
+        {"paths": {"type": "array", "items": _TEXT}},
+    ),
+    _tool(
+        "propose_edits",
+        "Give the final answer. Call it once, on its own.",
+        {
+            "summary": _TEXT,
+            "edits": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {"path": _TEXT, "old_text": _TEXT, "new_text": _TEXT},
+                    "required": ["path", "old_text", "new_text"],
+                    "additionalProperties": False,
+                },
+            },
+        },
+    ),
 ]
 
 
@@ -84,8 +104,11 @@ class Transport:
 
     def __init__(self, api_key, connect=None):
         self._key = api_key
-        self._connect = connect or (lambda timeout: http.client.HTTPSConnection(
-            HOST, timeout=timeout, context=ssl.create_default_context()))
+        self._connect = connect or (
+            lambda timeout: http.client.HTTPSConnection(
+                HOST, timeout=timeout, context=ssl.create_default_context()
+            )
+        )
 
     def __repr__(self):
         return "Transport()"
@@ -96,10 +119,15 @@ class Transport:
             connection.connect()
             # A long answer leaves the connection idle until it is complete.
             connection.sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
-            connection.request("POST", PATH, payload, {
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {self._key}",
-            })
+            connection.request(
+                "POST",
+                PATH,
+                payload,
+                {
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {self._key}",
+                },
+            )
             response = connection.getresponse()
             data = response.read(MAX_RESPONSE_BYTES + 1)
             if len(data) > MAX_RESPONSE_BYTES:
@@ -117,23 +145,33 @@ class OpenRouterRunner:
 
     def propose(self, task, budget):
         first = {
-            "task": {"command": "/update_docs", "repository": task.repository,
-                     "purpose": task.purpose, "allowed_paths": list(task.allowed_paths)},
+            "task": {
+                "command": "/update_docs",
+                "repository": task.repository,
+                "purpose": task.purpose,
+                "allowed_paths": list(task.allowed_paths),
+            },
             "target_files": task.targets,
-            "other_files": [{"path": path, "characters": len(text)}
-                            for path, text in sorted(task.files.items())
-                            if path not in task.targets],
+            "other_files": [
+                {"path": path, "characters": len(text)}
+                for path, text in sorted(task.files.items())
+                if path not in task.targets
+            ],
         }
-        messages = [{"role": "system", "content": SYSTEM},
-                    {"role": "user", "content": json.dumps(first, ensure_ascii=False)}]
+        messages = [
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": json.dumps(first, ensure_ascii=False)},
+        ]
         # The budget bounds this loop through its limit on calls.
         while True:
             message, calls = self._step(messages, budget)
             if isinstance(calls, Proposal):
                 return calls
             messages.append(message)
-            messages += [{"role": "tool", "tool_call_id": identifier,
-                          "content": self._read(paths, task)} for identifier, paths in calls]
+            messages += [
+                {"role": "tool", "tool_call_id": identifier, "content": self._read(paths, task)}
+                for identifier, paths in calls
+            ]
 
     def _step(self, messages, budget):
         """Return the next usable output. Malformed output is asked for again."""
@@ -147,30 +185,35 @@ class OpenRouterRunner:
 
     @staticmethod
     def _read(paths, task):
-        return json.dumps({"untrusted_files": {p: task.files.get(p) for p in paths}},
-                          ensure_ascii=False)
+        return json.dumps(
+            {"untrusted_files": {p: task.files.get(p) for p in paths}}, ensure_ascii=False
+        )
 
     def _body(self, messages, max_tokens):
         settings = self._settings
-        return json.dumps({
-            "model": settings.model,
-            "messages": messages,
-            "tools": TOOLS,
-            "tool_choice": "auto",
-            "reasoning": {"effort": settings.effort},
-            "max_tokens": max_tokens,
-            # Privacy and price requirements. They are never relaxed for a retry.
-            "provider": {
-                "data_collection": "deny",
-                "zdr": settings.zdr,
-                "require_parameters": True,
-                "max_price": {"prompt": str(settings.pricing.input),
-                              "completion": str(settings.pricing.output)},
-            },
-            # An account can switch web search on by default. It would send
-            # repository text to a search service.
-            "plugins": [{"id": "web", "enabled": False}],
-        }).encode()
+        return json.dumps(
+            {
+                "model": settings.model,
+                "messages": messages,
+                "tools": TOOLS,
+                "tool_choice": "auto",
+                "reasoning": {"effort": settings.effort},
+                "max_tokens": max_tokens,
+                # Privacy and price requirements. They are never relaxed for a retry.
+                "provider": {
+                    "data_collection": "deny",
+                    "zdr": settings.zdr,
+                    "require_parameters": True,
+                    "max_price": {
+                        "prompt": str(settings.pricing.input),
+                        "completion": str(settings.pricing.output),
+                    },
+                },
+                # An account can switch web search on by default. It would send
+                # repository text to a search service.
+                "plugins": [{"id": "web", "enabled": False}],
+            }
+        ).encode()
 
     def _request(self, messages, budget):
         """Send one request with bounded retries, reserving each attempt separately."""
@@ -207,11 +250,16 @@ class OpenRouterRunner:
                         raise RunnerError("usage is missing from the API response")
                     return reply
                 # A host can also fail after the status line was sent.
-                failure = _classify(status if status != 200 else error.get("code"),
-                                    headers, error or {}, settings)
-            delay = failure.delay if failure.delay is not None else 2.0 ** attempt
-            if not failure.retry or attempt == ATTEMPTS - 1 \
-                    or delay > MAX_RETRY_SECONDS or delay >= budget.seconds_left():
+                failure = _classify(
+                    status if status != 200 else error.get("code"), headers, error or {}, settings
+                )
+            delay = failure.delay if failure.delay is not None else 2.0**attempt
+            if (
+                not failure.retry
+                or attempt == ATTEMPTS - 1
+                or delay > MAX_RETRY_SECONDS
+                or delay >= budget.seconds_left()
+            ):
                 raise failure.kind(f"OpenRouter request failed: {failure.text}")
             self._sleep(delay)
 
@@ -267,17 +315,24 @@ def _classify(status, headers, error, settings):
     if status == 403 and any(code.endswith(("_budget", "_limit")) for code in codes):
         return _Failure(f"{text}. A spending limit of the key or workspace is reached.")
     if status == 403:
-        return _Failure(f"{text}. A guardrail, content filter or missing permission blocked it.",
-                        kind=RunnerError)
+        return _Failure(
+            f"{text}. A guardrail, content filter or missing permission blocked it.",
+            kind=RunnerError,
+        )
     if status in (404, 503):
-        privacy = "without data collection" + (" and with zero data retention" if settings.zdr else "")
+        privacy = "without data collection" + (
+            " and with zero data retention" if settings.zdr else ""
+        )
         return _Failure(
             f"{text}. No host is available for {settings.model} {privacy}, at the configured "
             "prices and with tool support. The requirements were not relaxed.",
-            status == 503, delay)
+            status == 503,
+            delay,
+        )
     if status == 429:
-        return _Failure(f"{text}. The rate limit is reached.",
-                        headers.get("x-should-retry") != "false", delay)
+        return _Failure(
+            f"{text}. The rate limit is reached.", headers.get("x-should-retry") != "false", delay
+        )
     if status == 408 or type(status) is not int or status >= 500:
         return _Failure(f"{text}. The model or its host failed.", True, delay)
     return _Failure(f"{text}. The request was refused.", kind=RunnerError)
@@ -296,8 +351,9 @@ def _parse(reply):
             raise RunnerError("the model reached max_output_tokens before it finished")
         if reason not in ("tool_calls", "stop") or not calls:
             raise Malformed("the model did not answer through a tool")
-        parsed = [(c["id"], c["function"]["name"], json.loads(c["function"]["arguments"]))
-                  for c in calls]
+        parsed = [
+            (c["id"], c["function"]["name"], json.loads(c["function"]["arguments"])) for c in calls
+        ]
         if [name for _, name, _ in parsed] == ["propose_edits"]:
             return message, _proposal(parsed[0][2])
         reads = []

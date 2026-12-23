@@ -92,14 +92,14 @@ Catch Exception per callback, log ERROR `Error in plugin {class_name} {hook_name
 
 Dispatch logs INFO `Executing command '{command}' with attributes {attributes}` using Python dict display, defaulting missing command to empty string and attributes to empty dict. Then follow this table. All messages are INFO.
 
-| Command | Behavior and message |
-|---|---|
-| `/sync` | Create `.markai` under process **working directory** with exist_ok. Compute local naive datetime.now().isoformat(), overwrite `.markai/LAST_SYNC.txt` as UTF-8 text with `Last sync: {timestamp}\n` (final newline), log `Sync performed at {timestamp}`. |
-| `/update_model` | If locked (fallback lock) equals string `true`, log `Executing locked update model command (immutable).` Else `Updating model.` |
-| `/format_json` | `Formatting JSON as per instruction.` |
-| `/consciousness` | `Executing preemptive consciousness command.` Priority still depends on attributes. |
-| `include` | `Including external file: {include}` using the attribute or empty string. No file access. |
-| Everything else including setup and cmd | `Unrecognized command '{command}'. No action taken.` |
+| Command                                 | Behavior and message                                                                                                                                                                                                                                      |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/sync`                                 | Create `.markai` under process **working directory** with exist_ok. Compute local naive datetime.now().isoformat(), overwrite `.markai/LAST_SYNC.txt` as UTF-8 text with `Last sync: {timestamp}\n` (final newline), log `Sync performed at {timestamp}`. |
+| `/update_model`                         | If locked (fallback lock) equals string `true`, log `Executing locked update model command (immutable).` Else `Updating model.`                                                                                                                           |
+| `/format_json`                          | `Formatting JSON as per instruction.`                                                                                                                                                                                                                     |
+| `/consciousness`                        | `Executing preemptive consciousness command.` Priority still depends on attributes.                                                                                                                                                                       |
+| `include`                               | `Including external file: {include}` using the attribute or empty string. No file access.                                                                                                                                                                 |
+| Everything else including setup and cmd | `Unrecognized command '{command}'. No action taken.`                                                                                                                                                                                                      |
 
 Only sync has a built-in effect beyond logs. Every call writes without reading previous state, locking or throttling. Concurrent writes can race. Use a trusted working directory with ordinary user permissions to create and overwrite the target. Normal filesystem symlink behavior applies. Plugins run with host privileges. Logs expose attribute values, so keep secrets out of documents. No separate authorization layer or sandbox.
 

@@ -22,13 +22,13 @@ or `.ma` file on the default branch, outside code blocks:
 @ai: /update_docs paths="README.md, docs/**/*.md" purpose="Keep setup steps and command names correct."
 ```
 
-| Attribute | Meaning |
-|---|---|
-| `paths` | Required. Comma-separated paths or globs from the repository root. `*` stays inside one folder, `**` crosses folders. |
-| `purpose` | Required. What to keep up to date, in at most 2,000 characters. |
-| `locked` or `lock` | With `"true"`, the crawler still runs the instruction but refuses any edit that changes its definition or call. |
-| `preempt` or `prio` | With `"true"`, runs before the others. |
-| `security` or `sec` | With `"ring0"`, the crawler only reports it, for a person to handle. |
+| Attribute           | Meaning                                                                                                               |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `paths`             | Required. Comma-separated paths or globs from the repository root. `*` stays inside one folder, `**` crosses folders. |
+| `purpose`           | Required. What to keep up to date, in at most 2,000 characters.                                                       |
+| `locked` or `lock`  | With `"true"`, the crawler still runs the instruction but refuses any edit that changes its definition or call.       |
+| `preempt` or `prio` | With `"true"`, runs before the others.                                                                                |
+| `security` or `sec` | With `"ring0"`, the crawler only reports it, for a person to handle.                                                  |
 
 The rules of the [reference parser](../ma/README.md) apply. A call needs an
 earlier definition in the same file, definition values win, and fenced or
@@ -111,10 +111,10 @@ run is active. Logs are JSON lines on stderr.
 Create a fine-grained token, owned by a machine account and limited to the listed
 repositories:
 
-| Mode | Repository permissions |
-|---|---|
-| `dry-run` | Contents: read, Metadata: read |
-| `write` | Contents: read and write, Pull requests: read and write, Metadata: read |
+| Mode      | Repository permissions                                                  |
+| --------- | ----------------------------------------------------------------------- |
+| `dry-run` | Contents: read, Metadata: read                                          |
+| `write`   | Contents: read and write, Pull requests: read and write, Metadata: read |
 
 Do not grant Workflows, Administration or any organization permission. Contents
 write also lets a token push to an unprotected default branch. The crawler refuses
@@ -177,13 +177,13 @@ Review a dry-run report first. A dry run needs no OpenRouter key.
 5. Replace the GitHub token with one that has the `write` permissions and set
    `mode = "write"`.
 
-| Task | Commands |
-|---|---|
-| Upgrade | Repeat the `COMMIT` to `ln` lines with the new commit. Compare the new `deploy` files with the installed ones, copy the changes and run `systemctl daemon-reload`. Start the service once and read the report. |
-| Roll back | `ln -sfn /opt/markai-crawler/releases/<old commit> /opt/markai-crawler/current`, then restore the matching unit files and run `systemctl daemon-reload`. State files stay compatible. |
-| Stop writing | Set `mode = "dry-run"`. |
-| Disable | `systemctl disable --now markai-crawler.timer` and `systemctl stop markai-crawler.service` |
-| Uninstall | Disable it. Remove both units, `/etc/sysusers.d/markai-crawler.conf`, `/etc/markai-crawler`, `/etc/credstore.encrypted/markai-crawler.*`, `/opt/markai-crawler` and `/var/lib/markai-crawler`. Run `systemctl daemon-reload` and `userdel markai-crawler`. Revoke both credentials. |
+| Task         | Commands                                                                                                                                                                                                                                                                            |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Upgrade      | Repeat the `COMMIT` to `ln` lines with the new commit. Compare the new `deploy` files with the installed ones, copy the changes and run `systemctl daemon-reload`. Start the service once and read the report.                                                                      |
+| Roll back    | `ln -sfn /opt/markai-crawler/releases/<old commit> /opt/markai-crawler/current`, then restore the matching unit files and run `systemctl daemon-reload`. State files stay compatible.                                                                                               |
+| Stop writing | Set `mode = "dry-run"`.                                                                                                                                                                                                                                                             |
+| Disable      | `systemctl disable --now markai-crawler.timer` and `systemctl stop markai-crawler.service`                                                                                                                                                                                          |
+| Uninstall    | Disable it. Remove both units, `/etc/sysusers.d/markai-crawler.conf`, `/etc/markai-crawler`, `/etc/credstore.encrypted/markai-crawler.*`, `/opt/markai-crawler` and `/var/lib/markai-crawler`. Run `systemctl daemon-reload` and `userdel markai-crawler`. Revoke both credentials. |
 
 Reports and state live in `/var/lib/markai-crawler`, readable only by the service
 user. systemd limits CPU, memory and single file size. The crawler itself limits

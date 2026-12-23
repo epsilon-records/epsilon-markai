@@ -1,0 +1,17 @@
+# Files that Prettier must leave alone, each group with its reason.
+# It never touches .ma files, because it does not know the type.
+
+# Holds MarkAI definitions. Prettier removes the indentation of the JSON in their
+# bodies and indents @ai:end, which changes the exact text of locked definitions.
+# The file is also a copy of .markairules.ma.
+/.markairules.md
+
+# Written by tools/site_pages.py from tools/site/, which Prettier does format.
+# The tests compare them with the generator's output byte by byte.
+/website/**/*.html
+
+# Written by tools/site_examples.py, and compared in the same way.
+/website/**/examples.js
+
+# Written by npm.
+package-lock.json

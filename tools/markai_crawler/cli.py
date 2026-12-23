@@ -40,8 +40,11 @@ def child_environment(config, hidden):
             if name in os.environ:
                 env[name] = os.environ[name]
     else:
-        env.update(HOME=str(config.state_dir), GH_CONFIG_DIR=str(config.state_dir / "gh"),
-                   GH_TOKEN=read_credential(config.github.credential, hidden))
+        env.update(
+            HOME=str(config.state_dir),
+            GH_CONFIG_DIR=str(config.state_dir / "gh"),
+            GH_TOKEN=read_credential(config.github.credential, hidden),
+        )
     return env
 
 
@@ -50,10 +53,16 @@ def build(config, hidden):
     env = child_environment(config, hidden)
     runner = None
     if config.writes:
-        runner = OpenRouterRunner(config.agent, Transport(
-            read_credential(config.agent.credential, hidden)))
-    return Services(github=GitHub(env), git_env=env, runner=runner,
-                    store=FileStore(config.state_dir / "state"), hidden=hidden)
+        runner = OpenRouterRunner(
+            config.agent, Transport(read_credential(config.agent.credential, hidden))
+        )
+    return Services(
+        github=GitHub(env),
+        git_env=env,
+        runner=runner,
+        store=FileStore(config.state_dir / "state"),
+        hidden=hidden,
+    )
 
 
 def set_up_logging(hidden):
@@ -70,15 +79,25 @@ def set_up_logging(hidden):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="markai-crawler", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name, text in (("run", "crawl every configured repository once"),
-                       ("check-config", "validate the configuration and exit")):
+    for name, text in (
+        ("run", "crawl every configured repository once"),
+        ("check-config", "validate the configuration and exit"),
+    ):
         command = commands.add_parser(name, help=text)
         command.add_argument("--config", type=Path, required=True)
         if name == "run":
-            command.add_argument("--dry-run", action="store_true",
-                                 help="never write, even if the configuration allows it")
-            command.add_argument("--repository", action="append", default=[], metavar="OWNER/NAME",
-                                 help="limit the run to this configured repository")
+            command.add_argument(
+                "--dry-run",
+                action="store_true",
+                help="never write, even if the configuration allows it",
+            )
+            command.add_argument(
+                "--repository",
+                action="append",
+                default=[],
+                metavar="OWNER/NAME",
+                help="limit the run to this configured repository",
+            )
             command.add_argument("--state-dir", type=Path, help="override state_dir")
     args = parser.parse_args(argv)
     os.umask(0o077)
@@ -97,7 +116,9 @@ def main(argv=None):
             config = replace(config, mode="dry-run")
         if missing := set(args.repository) - {r.name for r in config.repositories}:
             raise ConfigError(f"not configured: {', '.join(sorted(missing))}")
-        chosen = [r for r in config.repositories if not args.repository or r.name in args.repository]
+        chosen = [
+            r for r in config.repositories if not args.repository or r.name in args.repository
+        ]
         data = crawl(config, build(config, hidden), config.state_dir, chosen)
     except ConfigError as error:
         log.error("configuration error", extra={"detail": str(error)})

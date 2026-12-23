@@ -19,6 +19,7 @@ class ConfigError(ValueError):
 @dataclass(frozen=True)
 class Limits:
     """Ceilings on AI use. One set covers the run, another each repository."""
+
     calls: int
     tokens: int
     usd: float
@@ -53,6 +54,7 @@ class Storage:
 @dataclass(frozen=True)
 class Pricing:
     """Highest accepted price in USD per million tokens. Dearer hosts are not used."""
+
     input: float
     output: float
 
@@ -159,8 +161,12 @@ def _choice(value, options, where):
 
 
 def _branch(value, where):
-    if not _BRANCH.fullmatch(value) or ".." in value or "//" in value \
-            or value.endswith(("/", ".", ".lock")):
+    if (
+        not _BRANCH.fullmatch(value)
+        or ".." in value
+        or "//" in value
+        or value.endswith(("/", ".", ".lock"))
+    ):
         raise ConfigError(f"{where} is not a safe branch name")
     return value
 
@@ -220,9 +226,11 @@ def parse_config(data):
     settings = Agent(
         provider=_choice(agent.pop("provider", "none"), ("none", "openrouter"), "agent.provider"),
         model=agent.pop("model", ""),
-        effort=_choice(agent.pop("effort", Agent.effort),
-                       ("none", "minimal", "low", "medium", "high", "xhigh", "max"),
-                       "agent.effort"),
+        effort=_choice(
+            agent.pop("effort", Agent.effort),
+            ("none", "minimal", "low", "medium", "high", "xhigh", "max"),
+            "agent.effort",
+        ),
         zdr=agent.pop("zdr", True),
         credential=_string(agent, "credential", "agent", Agent.credential),
         pricing=_numbers(Pricing, pricing, "agent.pricing") if pricing else None,
@@ -232,7 +240,8 @@ def parse_config(data):
     if not isinstance(settings.zdr, bool):
         raise ConfigError("agent.zdr must be true or false")
     if settings.provider == "openrouter" and not (
-            isinstance(settings.model, str) and settings.model and settings.pricing):
+        isinstance(settings.model, str) and settings.model and settings.pricing
+    ):
         raise ConfigError("agent.model and agent.pricing are required for the openrouter provider")
 
     github = _table(data, "github")
@@ -257,8 +266,13 @@ def parse_config(data):
             raise ConfigError("branch_prefix must not cover a default branch")
 
     config = Config(
-        mode=mode, state_dir=state_dir, branch_prefix=prefix, run_limits=run_limits,
-        repositories=repositories, agent=settings, github=github_settings,
+        mode=mode,
+        state_dir=state_dir,
+        branch_prefix=prefix,
+        run_limits=run_limits,
+        repositories=repositories,
+        agent=settings,
+        github=github_settings,
         scan=_numbers(ScanLimits, _table(data, "scan"), "scan"),
         edits=_numbers(EditLimits, _table(data, "edits"), "edits"),
         storage=_numbers(Storage, _table(data, "storage"), "storage"),

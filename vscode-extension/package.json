@@ -18,7 +18,7 @@
         "title": "MarkAI: Checkpoint"
       }
     ],
-        "keybindings": [
+    "keybindings": [
       {
         "command": "markai.checkpoint",
         "key": "ctrl+shift+s",
@@ -37,4 +37,4 @@
     "url": "https://github.com/epsilon-records/markai/issues"
   },
   "icon": "images/icon.png"
-} 
+}

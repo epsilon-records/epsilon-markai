@@ -39,36 +39,52 @@ def settings(**changes):
 
 # Configuration
 
+
 def test_shipped_configuration_is_a_dry_run_of_both_repositories():
     config = parse_config(settings())
-    assert not config.writes and not parse_config({k: v for k, v in settings().items()
-                                                   if k != "mode"}).writes
+    assert (
+        not config.writes
+        and not parse_config({k: v for k, v in settings().items() if k != "mode"}).writes
+    )
     assert [r.name for r in config.repositories] == [
-        "epsilon-records/markai", "epsilon-records/epsilon-knowledge"]
+        "epsilon-records/markai",
+        "epsilon-records/epsilon-knowledge",
+    ]
 
 
 def repository(**changes):
     return {**settings()["repositories"][0], **changes}
 
 
-@pytest.mark.parametrize("changes", [
-    {"mode": "yes"}, {"typo": 1}, {"state_dir": "relative"}, {"repositories": []},
-    {"mode": "write", "agent": {}}, {"agent": {"provider": "openrouter", "model": "x"}}, {"agent": {"zdr": 1}},
-    {"branch_prefix": "main"}, {"branch_prefix": "../x"}, {"limits": {}},
-    {"github": {"credential": "../key"}},
-    {"repositories": [repository(name="../x")]},
-    {"repositories": [repository(allowed_commands=["/sync"])]},
-    {"repositories": [repository(doc_globs=["../*.md"])]},
-    {"repositories": [repository(limits={"calls": -1})]},
-    {"repositories": [repository(limits={"calls": True})]},
-    {"repositories": [repository(), repository()]},
-])
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"mode": "yes"},
+        {"typo": 1},
+        {"state_dir": "relative"},
+        {"repositories": []},
+        {"mode": "write", "agent": {}},
+        {"agent": {"provider": "openrouter", "model": "x"}},
+        {"agent": {"zdr": 1}},
+        {"branch_prefix": "main"},
+        {"branch_prefix": "../x"},
+        {"limits": {}},
+        {"github": {"credential": "../key"}},
+        {"repositories": [repository(name="../x")]},
+        {"repositories": [repository(allowed_commands=["/sync"])]},
+        {"repositories": [repository(doc_globs=["../*.md"])]},
+        {"repositories": [repository(limits={"calls": -1})]},
+        {"repositories": [repository(limits={"calls": True})]},
+        {"repositories": [repository(), repository()]},
+    ],
+)
 def test_unsafe_configuration_is_refused(changes):
     with pytest.raises(ConfigError):
         parse_config(settings(**changes))
 
 
 # Paths and secrets
+
 
 def test_globs():
     assert matches("a.md", ["**/*.md"]) and matches("x/y/a.md", ["**/*.md"])
@@ -77,28 +93,60 @@ def test_globs():
     assert not matches("aXmd", ["a.md"])
 
 
-@pytest.mark.parametrize("path", [
-    "", "/a", "~/a", "a//b", "a/../b", "./a", "a/", ".git/config", "a/.GIT/x", "a\\b", "C:a",
-    "a\nb", "a\u202eb", "a\u200bb", "e\u0301.md", "a /b", "a./b",
-])
+@pytest.mark.parametrize(
+    "path",
+    [
+        "",
+        "/a",
+        "~/a",
+        "a//b",
+        "a/../b",
+        "./a",
+        "a/",
+        ".git/config",
+        "a/.GIT/x",
+        "a\\b",
+        "C:a",
+        "a\nb",
+        "a\u202eb",
+        "a\u200bb",
+        "e\u0301.md",
+        "a /b",
+        "a./b",
+    ],
+)
 def test_unsafe_paths(path):
     assert path_problem(path)
 
 
 def test_secret_names_and_contents():
-    for path in (".env", "x/.env.local", "id_rsa", "k/server.pem", "credentials.json",
-                 "client_secret.json", ".aws/config", "a/.npmrc", "prod.tfvars"):
+    for path in (
+        ".env",
+        "x/.env.local",
+        "id_rsa",
+        "k/server.pem",
+        "credentials.json",
+        "client_secret.json",
+        ".aws/config",
+        "a/.npmrc",
+        "prod.tfvars",
+    ):
         assert looks_secret(path), path
     for path in ("README.md", ".env.example", "docs/secret-scanning.md", "monkey.py", "keys.py"):
         assert not looks_secret(path), path
-    for text in ("AKIA" + "ABCDEFGHIJKLMNOP", "-----BEGIN RSA " + "PRIVATE KEY-----",
-                 "sk-ant-" + "api03-" + "x" * 30, "https://user:" + "passw0rd1@host.test/"):
+    for text in (
+        "AKIA" + "ABCDEFGHIJKLMNOP",
+        "-----BEGIN RSA " + "PRIVATE KEY-----",
+        "sk-ant-" + "api03-" + "x" * 30,
+        "https://user:" + "passw0rd1@host.test/",
+    ):
         assert find_secrets("a\n" + text)[0][1] == 2, text
     assert find_secrets("api_key = 'abcd1234" + "abcd1234'", strict=True)
     assert not find_secrets("Set the token in the config. https://example.com:8080/a", strict=True)
 
 
 # Scanning
+
 
 class Tree:
     def __init__(self, *rows):
@@ -117,18 +165,28 @@ class Tree:
 def test_scan_reports_everything_it_skips():
     key = ("-----BEGIN " + "PRIVATE KEY-----").encode()
     tree = Tree(
-        ("a/deep/file.txt", "100644", "blob", b"text"), ("link", "120000", "blob", b"/etc/passwd"),
-        ("sub", "160000", "commit", b""), ("logo.png", "100644", "blob", b"\x89\0"),
-        ("latin.txt", "100644", "blob", b"\xe9"), (".env", "100644", "blob", b"A=1"),
-        ("notes.md", "100644", "blob", key), ("big.txt", "100644", "blob", b"x" * 200),
+        ("a/deep/file.txt", "100644", "blob", b"text"),
+        ("link", "120000", "blob", b"/etc/passwd"),
+        ("sub", "160000", "commit", b""),
+        ("logo.png", "100644", "blob", b"\x89\0"),
+        ("latin.txt", "100644", "blob", b"\xe9"),
+        (".env", "100644", "blob", b"A=1"),
+        ("notes.md", "100644", "blob", key),
+        ("big.txt", "100644", "blob", b"x" * 200),
         ("bad\nname.md", "100644", "blob", b"x"),
     )
     scan = scan_repository(tree, "c", ScanLimits(file_bytes=100))
     assert scan.files == {"a/deep/file.txt": "text"}
     assert {s.path: s.reason for s in scan.skipped} == {
-        "link": "symlink", "sub": "submodule", "logo.png": "binary", "latin.txt": "not-utf-8",
-        ".env": "secret-name", "notes.md": "secret-content", "big.txt": "oversized",
-        "bad\nname.md": "unsafe-path"}
+        "link": "symlink",
+        "sub": "submodule",
+        "logo.png": "binary",
+        "latin.txt": "not-utf-8",
+        ".env": "secret-name",
+        "notes.md": "secret-content",
+        "big.txt": "oversized",
+        "bad\nname.md": "unsafe-path",
+    }
 
 
 def test_scan_limits():
@@ -141,6 +199,7 @@ def test_scan_limits():
 
 # Parsing and includes
 
+
 def find(files, **limits):
     config = parse_config(settings()).repositories[0]
     result = resolve(files, "c0", config, ScanLimits(**limits))
@@ -151,32 +210,44 @@ def test_positions_agree_with_the_document_parser():
     lines = ("x\n" + DEFINE + "y\n" + CALL + '@ai:cmd\n{"a": 1}\n@ai:end').split("\n")
     located, remaining = locate_directives(lines)
     assert [(k, i["command"], a, b) for k, i, a, b in located] == [
-        ("definition", "/update_docs", 2, 3), ("instruction", "/update_docs", 5, 5),
-        ("instruction", "cmd", 6, 8)]
+        ("definition", "/update_docs", 2, 3),
+        ("instruction", "/update_docs", 5, 5),
+        ("instruction", "cmd", 6, 8),
+    ]
     assert parse_document(lines) == ([located[1][1], located[2][1]], remaining)
 
 
 def test_instruction_sources():
-    result, problems = find({
-        "a.md": "```\n" + DEFINE + CALL + "```\n" + CALL,
-        "b.md": DEFINE + CALL, "code.py": DEFINE + CALL, "website/w.md": DEFINE + CALL,
-        "z.md": DEFINE + '@ai: /update_docs prio="true" paths="README.md" purpose="first"\n',
-    })
+    result, problems = find(
+        {
+            "a.md": "```\n" + DEFINE + CALL + "```\n" + CALL,
+            "b.md": DEFINE + CALL,
+            "code.py": DEFINE + CALL,
+            "website/w.md": DEFINE + CALL,
+            "z.md": DEFINE + '@ai: /update_docs prio="true" paths="README.md" purpose="first"\n',
+        }
+    )
     assert [i.location for i in result.instructions] == ["z.md:3", "b.md:3"]
     assert problems == {("a.md", 6, "not-an-instruction")}
     assert [o["path"] for o in result.outside] == ["code.py", "website/w.md"]
 
 
 def test_includes_stay_inside_the_repository():
-    result, problems = find({
-        "a.md": '@ai:include="x/b.ma"\n@ai:include="../../etc/p.ma"\n@ai:include="/etc/p.ma"\n'
-                '@ai:include="none.ma"\n',
-        "x/b.ma": '@ai:include="c.ma"\n', "x/c.ma": '@ai:include="b.ma"\n' + DEFINE + CALL,
-    })
+    result, problems = find(
+        {
+            "a.md": '@ai:include="x/b.ma"\n@ai:include="../../etc/p.ma"\n@ai:include="/etc/p.ma"\n'
+            '@ai:include="none.ma"\n',
+            "x/b.ma": '@ai:include="c.ma"\n',
+            "x/c.ma": '@ai:include="b.ma"\n' + DEFINE + CALL,
+        }
+    )
     assert problems == {
-        ("a.md", 2, "include-outside-repository"), ("a.md", 3, "include-outside-repository"),
-        ("a.md", 4, "include-missing-or-skipped"), ("x/c.ma", 1, "include-cycle")}
-    found, = result.instructions
+        ("a.md", 2, "include-outside-repository"),
+        ("a.md", 3, "include-outside-repository"),
+        ("a.md", 4, "include-missing-or-skipped"),
+        ("x/c.ma", 1, "include-cycle"),
+    }
+    (found,) = result.instructions
     assert (found.location, found.commit, found.included_from) == ("x/c.ma:4", "c0", "x/b.ma:1")
 
 
@@ -189,13 +260,17 @@ def test_include_and_instruction_limits():
     assert len(many.instructions) == 2 and ("a.md", 5, "instruction-count") in problems
 
 
-@pytest.mark.parametrize("command, attributes, reason", [
-    ("/sync", {}, "allowlist"), ("cmd", {}, "allowlist"),
-    ("/update_docs", {"paths": "a.md"}, "required"),
-    ("/update_docs", {"paths": "../a.md", "purpose": "p"}, "unsafe path"),
-    ("/update_docs", {"paths": "a.md", "purpose": "p", "sec": "ring0"}, "person"),
-    ("/update_docs", {"paths": "a.md", "purpose": "p", "shell": "x"}, "unknown attribute"),
-])
+@pytest.mark.parametrize(
+    "command, attributes, reason",
+    [
+        ("/sync", {}, "allowlist"),
+        ("cmd", {}, "allowlist"),
+        ("/update_docs", {"paths": "a.md"}, "required"),
+        ("/update_docs", {"paths": "../a.md", "purpose": "p"}, "unsafe path"),
+        ("/update_docs", {"paths": "a.md", "purpose": "p", "sec": "ring0"}, "person"),
+        ("/update_docs", {"paths": "a.md", "purpose": "p", "shell": "x"}, "unknown attribute"),
+    ],
+)
 def test_only_valid_allowed_commands_are_planned(command, attributes, reason):
     config = parse_config(settings()).repositories[0]
     call, why = plan(Instruction(command, attributes, "a.md", 1, "c"), config)
@@ -205,24 +280,56 @@ def test_only_valid_allowed_commands_are_planned(command, attributes, reason):
 # OpenRouter client, against a local HTTP server
 
 LIMITS = Limits(calls=5, tokens=200_000, usd=1.0, passes=2, seconds=1000)
-TASK = Task("o/r", "Keep it right", ("README.md",), {"README.md": "old"},
-            {"README.md": "old", "app.py": "PORT = 1"})
+TASK = Task(
+    "o/r",
+    "Keep it right",
+    ("README.md",),
+    {"README.md": "old"},
+    {"README.md": "old", "app.py": "PORT = 1"},
+)
 USAGE = {"prompt_tokens": 1500, "completion_tokens": 100, "cost": 0.0002}
 EDIT = {"path": "README.md", "old_text": "old", "new_text": "new"}
 DONE = ("propose_edits", {"summary": "s", "edits": [EDIT]})
 
 
 def reply(*calls, reason="tool_calls", usage=USAGE, **message):
-    calls = [{"id": f"c{i}", "type": "function", "function": {
-        "name": name, "arguments": args if isinstance(args, str) else json.dumps(args)}}
-        for i, (name, args) in enumerate(calls)]
-    return 200, {}, {"usage": usage, "choices": [{"finish_reason": reason, "message": {
-        "role": "assistant", "content": None, "tool_calls": calls, **message}}]}
+    calls = [
+        {
+            "id": f"c{i}",
+            "type": "function",
+            "function": {
+                "name": name,
+                "arguments": args if isinstance(args, str) else json.dumps(args),
+            },
+        }
+        for i, (name, args) in enumerate(calls)
+    ]
+    return (
+        200,
+        {},
+        {
+            "usage": usage,
+            "choices": [
+                {
+                    "finish_reason": reason,
+                    "message": {
+                        "role": "assistant",
+                        "content": None,
+                        "tool_calls": calls,
+                        **message,
+                    },
+                }
+            ],
+        },
+    )
 
 
 def failure(status, headers=None, http_status=None, **metadata):
-    return http_status or status, headers or {}, {"error": {
-        "code": status, "message": "quoted private text", "metadata": metadata}}
+    return (
+        http_status or status,
+        headers or {},
+        {"error": {"code": status, "message": "quoted private text", "metadata": metadata}},
+    )
 
 
 class Api:
@@ -256,11 +363,14 @@ class Api:
         config = replace(parse_config(settings()).agent, **agent)
         with http.server.HTTPServer(("127.0.0.1", 0), Handler) as server:
             threading.Thread(target=server.serve_forever, args=(0.01,), daemon=True).start()
-            transport = Transport("key-value", lambda timeout: http.client.HTTPConnection(
-                *server.server_address, timeout=timeout))
+            transport = Transport(
+                "key-value",
+                lambda timeout: http.client.HTTPConnection(*server.server_address, timeout=timeout),
+            )
             try:
                 return OpenRouterRunner(config, transport, self.slept.append).propose(
-                    TASK, self.budget)
+                    TASK, self.budget
+                )
             finally:
                 server.shutdown()
 
@@ -272,8 +382,11 @@ def test_request_privacy_and_reported_cost():
     assert path == "/api/v1/chat/completions" and headers["Authorization"] == "Bearer key-value"
     assert body["model"] == "deepseek/deepseek-v4.1-flash-1214"
     assert body["provider"] == {
-        "data_collection": "deny", "zdr": True, "require_parameters": True,
-        "max_price": {"prompt": "0.15", "completion": "0.6"}}
+        "data_collection": "deny",
+        "zdr": True,
+        "require_parameters": True,
+        "max_price": {"prompt": "0.15", "completion": "0.6"},
+    }
     assert body["plugins"] == [{"id": "web", "enabled": False}]
     assert [t["function"]["name"] for t in body["tools"]] == ["read_files", "propose_edits"]
     assert json.loads(body["messages"][1]["content"])["task"]["purpose"] == "Keep it right"
@@ -281,10 +394,14 @@ def test_request_privacy_and_reported_cost():
     assert "key-value" not in repr(Transport("key-value"))
 
 
-@pytest.mark.parametrize("usage", [
-    {"prompt_tokens": 1500, "completion_tokens": 100},
-    {**USAGE, "cost": 0, "is_byok": True}, {**USAGE, "cost": -1},
-])
+@pytest.mark.parametrize(
+    "usage",
+    [
+        {"prompt_tokens": 1500, "completion_tokens": 100},
+        {**USAGE, "cost": 0, "is_byok": True},
+        {**USAGE, "cost": -1},
+    ],
+)
 def test_cost_falls_back_to_the_configured_prices(usage):
     api = Api(reply(DONE, usage=usage))
     api.run()
@@ -300,24 +417,40 @@ def test_data_collection_stays_denied_without_zero_retention():
 
 def test_model_can_only_read_scanned_files():
     details = [{"type": "reasoning.text", "text": "t"}]
-    api = Api(reply(("read_files", {"paths": ["app.py", "/etc/passwd"]}),
-                    reasoning="t", reasoning_details=details), reply(DONE))
+    api = Api(
+        reply(
+            ("read_files", {"paths": ["app.py", "/etc/passwd"]}),
+            reasoning="t",
+            reasoning_details=details,
+        ),
+        reply(DONE),
+    )
     api.run()
     _, _, assistant, result = api.sent[1]["messages"]
     assert assistant["reasoning_details"] == details and "reasoning" not in assistant
     assert result["role"] == "tool" and result["tool_call_id"] == "c0"
     assert json.loads(result["content"]) == {
-        "untrusted_files": {"app.py": "PORT = 1", "/etc/passwd": None}}
+        "untrusted_files": {"app.py": "PORT = 1", "/etc/passwd": None}
+    }
 
 
-@pytest.mark.parametrize("bad", [
-    reply(), reply(reason="stop", content="Here are the edits"), reply(("propose_edits", "{")),
-    reply(("propose_edits", {"edits": []})), reply(("propose_edits", {"summary": 1, "edits": []})),
-    reply(("propose_edits", {"summary": "s", "edits": [{**EDIT, "mode": "x"}]})),
-    reply(("propose_edits", {"summary": "s", "edits": [{"path": "README.md"}]})),
-    reply(("bash", {"paths": ["x"]})), reply(DONE, DONE), reply(("read_files", {"paths": "x"})),
-    reply(("read_files", [])), (200, {}, {"usage": USAGE, "choices": []}),
-])
+@pytest.mark.parametrize(
+    "bad",
+    [
+        reply(),
+        reply(reason="stop", content="Here are the edits"),
+        reply(("propose_edits", "{")),
+        reply(("propose_edits", {"edits": []})),
+        reply(("propose_edits", {"summary": 1, "edits": []})),
+        reply(("propose_edits", {"summary": "s", "edits": [{**EDIT, "mode": "x"}]})),
+        reply(("propose_edits", {"summary": "s", "edits": [{"path": "README.md"}]})),
+        reply(("bash", {"paths": ["x"]})),
+        reply(DONE, DONE),
+        reply(("read_files", {"paths": "x"})),
+        reply(("read_files", [])),
+        (200, {}, {"usage": USAGE, "choices": []}),
+    ],
+)
 def test_malformed_output_is_retried_a_few_times(bad):
     api = Api(bad, bad, reply(DONE))
     assert api.run().summary == "s"
@@ -328,20 +461,23 @@ def test_malformed_output_is_retried_a_few_times(bad):
     assert len(api.sent) == 3 and api.budget.tokens == 3 * 1600
 
 
-@pytest.mark.parametrize("answer, error, text", [
-    (reply(DONE, reason="length"), RunnerError, "max_output_tokens"),
-    (reply(reason="content_filter"), RunnerError, "refused"),
-    (reply(DONE, usage=None), RunnerError, "usage is missing"),
-    ((200, {}, b"<html>"), RunnerError, "usage is missing"),
-    (failure(400), RunnerError, "refused"),
-    (failure(401), RunnerUnavailable, "API key"),
-    (failure(402, limit_source="openrouter_key_limit"), RunnerUnavailable, "spending limit"),
-    (failure(403, limit_source="openrouter_key_limit"), RunnerUnavailable, "spending limit"),
-    (failure(403, error_type="content_policy_violation"), RunnerError, "guardrail"),
-    (failure(404), RunnerUnavailable, "zero data retention.*not relaxed"),
-    (failure(429, {"X-Should-Retry": "false"}), RunnerUnavailable, "rate limit"),
-    (failure(429, {"Retry-After": "3600"}), RunnerUnavailable, "rate limit"),
-])
+@pytest.mark.parametrize(
+    "answer, error, text",
+    [
+        (reply(DONE, reason="length"), RunnerError, "max_output_tokens"),
+        (reply(reason="content_filter"), RunnerError, "refused"),
+        (reply(DONE, usage=None), RunnerError, "usage is missing"),
+        ((200, {}, b"<html>"), RunnerError, "usage is missing"),
+        (failure(400), RunnerError, "refused"),
+        (failure(401), RunnerUnavailable, "API key"),
+        (failure(402, limit_source="openrouter_key_limit"), RunnerUnavailable, "spending limit"),
+        (failure(403, limit_source="openrouter_key_limit"), RunnerUnavailable, "spending limit"),
+        (failure(403, error_type="content_policy_violation"), RunnerError, "guardrail"),
+        (failure(404), RunnerUnavailable, "zero data retention.*not relaxed"),
+        (failure(429, {"X-Should-Retry": "false"}), RunnerUnavailable, "rate limit"),
+        (failure(429, {"Retry-After": "3600"}), RunnerUnavailable, "rate limit"),
+    ],
+)
 def test_final_failures_are_explained_and_not_retried(answer, error, text):
     api = Api(answer, reply(DONE))
     with pytest.raises(error, match=text) as caught:
@@ -350,11 +486,17 @@ def test_final_failures_are_explained_and_not_retried(answer, error, text):
     assert "private" not in str(caught.value)
 
 
-@pytest.mark.parametrize("answer, delays", [
-    (failure(429, {"Retry-After": "7"}), [7, 7]), (failure(429, {"Retry-After": "nan"}), [1, 2]),
-    (failure(402, {"Retry-After": "5"}, limit_source="openrouter_in_flight_budget"), [5, 5]),
-    (failure(503), [1, 2]), (failure(502, http_status=200), [1, 2]), (None, [1, 2]),
-])
+@pytest.mark.parametrize(
+    "answer, delays",
+    [
+        (failure(429, {"Retry-After": "7"}), [7, 7]),
+        (failure(429, {"Retry-After": "nan"}), [1, 2]),
+        (failure(402, {"Retry-After": "5"}, limit_source="openrouter_in_flight_budget"), [5, 5]),
+        (failure(503), [1, 2]),
+        (failure(502, http_status=200), [1, 2]),
+        (None, [1, 2]),
+    ],
+)
 def test_passing_failures_are_retried_with_the_same_requirements(answer, delays):
     api = Api(answer, reply(DONE))
     assert api.run().edits
@@ -386,12 +528,15 @@ def test_a_request_that_could_exceed_a_limit_is_not_sent(name, value):
 
 # GitHub, command line and deployment
 
+
 def test_gh_wrapper(tmp_path):
     fake = tmp_path / "gh"
-    fake.write_text('#!/bin/sh\n[ "$1" = api ] && { echo "bad" >&2; exit 1; }\n'
-                    'echo "[{\\"number\\":2,\\"headRefName\\":\\"p/x\\",\\"headRefOid\\":\\"s\\",'
-                    '\\"isCrossRepository\\":false,\\"url\\":\\"u\\"},{\\"number\\":1,\\"headRefName\\":'
-                    '\\"p/y\\",\\"headRefOid\\":\\"s\\",\\"isCrossRepository\\":true,\\"url\\":\\"u\\"}]"\n')
+    fake.write_text(
+        '#!/bin/sh\n[ "$1" = api ] && { echo "bad" >&2; exit 1; }\n'
+        'echo "[{\\"number\\":2,\\"headRefName\\":\\"p/x\\",\\"headRefOid\\":\\"s\\",'
+        '\\"isCrossRepository\\":false,\\"url\\":\\"u\\"},{\\"number\\":1,\\"headRefName\\":'
+        '\\"p/y\\",\\"headRefOid\\":\\"s\\",\\"isCrossRepository\\":true,\\"url\\":\\"u\\"}]"\n'
+    )
     fake.chmod(0o755)
     github = GitHub({"PATH": f"{tmp_path}:{os.environ['PATH']}"})
     # Forks can use any branch name, so their pull requests do not count.
@@ -438,6 +583,8 @@ def test_systemd_units_verify(tmp_path):
     shutil.copy(DEPLOY / "markai-crawler.timer", tmp_path)
     result = subprocess.run(
         ["systemd-analyze", "verify", "--man=no", *map(str, sorted(tmp_path.iterdir()))],
-        capture_output=True, text=True)
+        capture_output=True,
+        text=True,
+    )
     assert result.returncode == 0 and "markai-crawler" not in result.stderr, result.stderr
     assert "Persistent=true" in (DEPLOY / "markai-crawler.timer").read_text()

@@ -92,25 +92,28 @@ def test_include_and_structured_blocks(document):
     ]
 
 
-@pytest.mark.parametrize("body", [
-    "  ````ma\n@ai: /sync\n```\n@ai: /sync\n````",
-    "~~~text\n@ai: /sync\n~~~~",
-    "```\n@ai: /sync",
-    "<!--ai-ignore\n@ai: /sync\nai-ignore-->",
-    "<!--ai-ignore first ai-ignore--> <!--ai-ignore\n@ai: /sync\nai-ignore-->",
-    "<!--ai-ignore\nai-ignore--> <!--ai-ignore\n@ai: /sync\nai-ignore-->",
-    "@ai: /sync extra",
-    '@ai: /sync auto="unterminated',
-    '@ai: /sync a="1" a="2"',
-    "@ai: sync",
-    "@ai:\n@ai:end\n@endai",
-    '@ai:include="file.md"',
-    "@ai:def invalid\n@ai: /sync\n@ai:end",
-    "@ai:def /other\n@ai: /sync",
-    "@ai:cmd\n@ai: /sync\n@ai:end",
-    "@ai:setup\n{broken}\n@ai:end",
-    "@ai:cmd\n{}",
-])
+@pytest.mark.parametrize(
+    "body",
+    [
+        "  ````ma\n@ai: /sync\n```\n@ai: /sync\n````",
+        "~~~text\n@ai: /sync\n~~~~",
+        "```\n@ai: /sync",
+        "<!--ai-ignore\n@ai: /sync\nai-ignore-->",
+        "<!--ai-ignore first ai-ignore--> <!--ai-ignore\n@ai: /sync\nai-ignore-->",
+        "<!--ai-ignore\nai-ignore--> <!--ai-ignore\n@ai: /sync\nai-ignore-->",
+        "@ai: /sync extra",
+        '@ai: /sync auto="unterminated',
+        '@ai: /sync a="1" a="2"',
+        "@ai: sync",
+        "@ai:\n@ai:end\n@endai",
+        '@ai:include="file.md"',
+        "@ai:def invalid\n@ai: /sync\n@ai:end",
+        "@ai:def /other\n@ai: /sync",
+        "@ai:cmd\n@ai: /sync\n@ai:end",
+        "@ai:setup\n{broken}\n@ai:end",
+        "@ai:cmd\n{}",
+    ],
+)
 def test_inert_or_malformed_input(document, body):
     document.write_text(SYNC + body)
     assert parse_both(document) == ([], body.splitlines())
@@ -148,14 +151,20 @@ def test_cli_version():
     assert "MarkAI Reference Implementation v1.0" in result.output
 
 
-@pytest.mark.parametrize("payload", [
-    "not JSON",
-    '{"deep":' * 10_000 + "0" + "}" * 10_000,
-    pytest.param(
-        '{"large":' + "9" * (sys.get_int_max_str_digits() + 1) + "}",
-        marks=pytest.mark.skipif(not sys.get_int_max_str_digits(), reason="integer limit disabled"),
-    ),
-], ids=["invalid", "too-deep", "oversized-integer"])
+@pytest.mark.parametrize(
+    "payload",
+    [
+        "not JSON",
+        '{"deep":' * 10_000 + "0" + "}" * 10_000,
+        pytest.param(
+            '{"large":' + "9" * (sys.get_int_max_str_digits() + 1) + "}",
+            marks=pytest.mark.skipif(
+                not sys.get_int_max_str_digits(), reason="integer limit disabled"
+            ),
+        ),
+    ],
+    ids=["invalid", "too-deep", "oversized-integer"],
+)
 def test_recovery_after_invalid_block(document, caplog, payload, monkeypatch):
     bad = f"@ai:cmd\n{payload}\n@ai:end"
     document.write_text(SYNC + bad + "\n@ai: /sync")
@@ -171,15 +180,14 @@ def test_recovery_after_invalid_block(document, caplog, payload, monkeypatch):
 
 
 def test_fenced_end_does_not_expose_definition_body(document):
-    document.write_text(
-        SYNC + "@ai:def /other\n```\n@ai:end\n```\n@ai: /sync\n@ai:end"
-    )
+    document.write_text(SYNC + "@ai:def /other\n```\n@ai:end\n```\n@ai: /sync\n@ai:end")
     assert parse_both(document) == ([], [])
 
 
 def test_line_parser_recognizes_syntax_without_document_context():
     assert core.parse_instruction_line('@ai: /sync auto="true"') == {
-        "command": "/sync", "attributes": {"auto": "true"}
+        "command": "/sync",
+        "attributes": {"auto": "true"},
     }
     for line in ("@ai:def /sync", "@ai:end", "@endai", "@ai: /sync\n@ai: /other"):
         assert core.parse_instruction_line(line) is None
@@ -207,13 +215,15 @@ def test_inline_backticks_do_not_start_a_fence(document):
 def test_quoted_ignore_marker_is_data(document, monkeypatch):
     document.write_text(
         '@ai:def /show label="<!--ai-ignore"\n@ai:end\n'
-        '@ai: /show value="a <!--ai-ignore b"\n'
-        + SYNC + '@ai: /sync\n'
+        '@ai: /show value="a <!--ai-ignore b"\n' + SYNC + "@ai: /sync\n"
     )
     instructions, remaining = parse_both(document)
     assert remaining == []
     assert instructions == [
-        {"command": "/show", "attributes": {"label": "<!--ai-ignore", "value": "a <!--ai-ignore b"}},
+        {
+            "command": "/show",
+            "attributes": {"label": "<!--ai-ignore", "value": "a <!--ai-ignore b"},
+        },
         {"command": "/sync", "attributes": {"auto": "true"}},
     ]
     calls = []

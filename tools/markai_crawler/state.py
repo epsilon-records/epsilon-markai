@@ -56,7 +56,9 @@ class FileStore:
             return {}
 
     def save(self, repository, data):
-        write_private(self.directory / f"{slug(repository)}.json", json.dumps(data, indent=2) + "\n")
+        write_private(
+            self.directory / f"{slug(repository)}.json", json.dumps(data, indent=2) + "\n"
+        )
 
 
 class RepositoryState:
@@ -75,11 +77,14 @@ class RepositoryState:
         self.pushed = list(data.get("pushed", []))
 
     def save(self):
-        self._store.save(self._repository, {
-            "processed": self.processed[-20:],
-            "failures": self.failures,
-            "pushed": self.pushed[-50:],
-        })
+        self._store.save(
+            self._repository,
+            {
+                "processed": self.processed[-20:],
+                "failures": self.failures,
+                "pushed": self.pushed[-50:],
+            },
+        )
 
     def finish(self, *keys):
         for key in keys:

@@ -152,7 +152,7 @@ def locate_directives(source: Iterable[str]):
                 kind, item = "definition", _command(args.strip())
             else:
                 try:
-                    data = json.loads("\n".join(lines[start + 1:end]))
+                    data = json.loads("\n".join(lines[start + 1 : end]))
                 except (ValueError, RecursionError):
                     logging.warning("Line %d: invalid JSON", start + 1)
                     continue

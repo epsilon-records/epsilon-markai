@@ -13,6 +13,7 @@ app = typer.Typer()
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
+
 class InstructionNode:
     def __init__(self, command, attributes, data=None):
         self.command = command
@@ -22,6 +23,7 @@ class InstructionNode:
     def __repr__(self):
         return f"InstructionNode(command={self.command}, attributes={self.attributes})"
 
+
 class AttributeNode:
     def __init__(self, key, value):
         self.key = key
@@ -29,6 +31,7 @@ class AttributeNode:
 
     def __repr__(self):
         return f"AttributeNode(key={self.key}, value={self.value})"
+
 
 class MarkAIPreprocessor(Preprocessor):
     """Adapt shared parser results to the existing Markdown node API."""
@@ -54,21 +57,28 @@ class MarkAIPreprocessor(Preprocessor):
 class MarkAIExtension(Extension):
     """
     A Python-Markdown extension to process MarkAI instructions.
-    
-    This extension scans the document for lines starting with '@ai:' 
+
+    This extension scans the document for lines starting with '@ai:'
     and extracts them into structured instructions before rendering.
     """
+
     def extendMarkdown(self, md):
         md.registerExtension(self)
         preprocessor = MarkAIPreprocessor(md)
         # Parse quoted tabs before NormalizeWhitespace (priority 30) expands them.
         md.preprocessors.register(preprocessor, "markai_preprocessor", 31)
 
+
 def makeExtension(**kwargs):
     return MarkAIExtension(**kwargs)
 
+
 @app.command()
-def process(file: Path = typer.Argument(..., exists=True, readable=True, help="Path to the MarkAI file to process")):
+def process(
+    file: Path = typer.Argument(
+        ..., exists=True, readable=True, help="Path to the MarkAI file to process"
+    ),
+):
     """
     Process a MarkAI-enhanced Markdown file.
     """
@@ -77,12 +87,14 @@ def process(file: Path = typer.Argument(..., exists=True, readable=True, help="P
     logging.info(f"Found {len(instructions)} MarkAI instructions.")
     process_instructions(instructions)
 
+
 @app.command()
 def version():
     """
     Display the version of the MarkAI tool.
     """
     typer.echo("MarkAI Reference Implementation v1.0")
+
 
 # -------------------------------------------------------------------
 # New: Interactive Prompt Mode Implementation
@@ -100,7 +112,9 @@ def interactive_prompt():
                 print("Exiting prompt mode.")
                 break
             elif command_input.lower() == "help":
-                print("Available commands: /sync, /update_model, /format_json, /consciousness, help, exit")
+                print(
+                    "Available commands: /sync, /update_model, /format_json, /consciousness, help, exit"
+                )
                 continue
             elif command_input == "":
                 continue
@@ -113,6 +127,7 @@ def interactive_prompt():
             print("\nExiting prompt mode.")
             break
 
+
 # -------------------------------------------------------------------
 # Modified main execution block: Enter interactive prompt mode if no arguments
 # -------------------------------------------------------------------
@@ -120,4 +135,4 @@ if __name__ == "__main__":
     if len(sys.argv) == 1:
         interactive_prompt()
     else:
-        app() 
+        app()

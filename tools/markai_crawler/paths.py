@@ -10,8 +10,14 @@ DOC_SUFFIXES = (".md", ".markdown", ".rst", ".adoc", ".ma")
 # Files that steer agents, reviewers or this crawler. Hidden paths, which cover
 # .github, .claude and .markai*, are refused separately.
 _PROTECTED_NAMES = {
-    "agents.md", "agents.override.md", "claude.md", "claude.local.md", "gemini.md",
-    "skill.md", "copilot-instructions.md", "codeowners",
+    "agents.md",
+    "agents.override.md",
+    "claude.md",
+    "claude.local.md",
+    "gemini.md",
+    "skill.md",
+    "copilot-instructions.md",
+    "codeowners",
 }
 _PROTECTED_PARTS = {"workflows", "markai_crawler", "markai-crawler"}
 
@@ -70,7 +76,8 @@ def looks_secret(path):
     if _EXAMPLE.fullmatch(parts[-1]):
         return False
     return bool(_SECRET_NAMES.fullmatch(parts[-1])) or any(
-        part.lower() in _SECRET_DIRECTORIES for part in parts[:-1])
+        part.lower() in _SECRET_DIRECTORIES for part in parts[:-1]
+    )
 
 
 @lru_cache(maxsize=1024)

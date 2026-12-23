@@ -1,0 +1,10 @@
+# Pinned tools for scripts/check. uv.lock records their hashes. They live here, not
+# in the root pyproject.toml, so that they never become dependencies of the package.
+[project]
+name = "markai-checks"
+version = "0"
+requires-python = ">=3.11"
+dependencies = ["ruff==0.17.8"]
+
+[tool.uv]
+package = false
