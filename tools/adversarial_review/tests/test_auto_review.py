@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import subprocess
 import sys
@@ -71,21 +72,21 @@ class World:
         pull = self.pulls[0]
         return {"state": pull["state"], "head": {"sha": pull["headRefOid"]}}
 
-    def reviewer(self, command, **_):
+    def reviewer(self, command, _lock):
         assert auto.read_ledger()[-1]["event"] == "start", "written before the first session"
         if not self.error:
             result = self.result | {"commit": command[4]}
             Path(command[-1]).write_text(json.dumps(result))
-        return subprocess.CompletedProcess(command, bool(self.error), "", self.error)
+        return int(bool(self.error)), self.error
 
 
 @pytest.fixture
 def world(tmp_path, monkeypatch):
     world = World()
-    monkeypatch.setattr(auto, "STATE", tmp_path)
+    monkeypatch.setenv("ADVERSARIAL_REVIEW_STATE", str(tmp_path))
     monkeypatch.setattr(auto, "github", world.github)
     monkeypatch.setattr(auto.review, "busy", lambda: False)
-    monkeypatch.setattr(auto.subprocess, "run", world.reviewer)
+    monkeypatch.setattr(auto, "run_reviewer", world.reviewer)
     listed = tmp_path / "repositories.txt"
     listed.write_text(f"{REPO}\n")
     listed.chmod(0o600)
@@ -102,7 +103,7 @@ def spend(count, ago=0, number=900):
         lines.append(start | {"at": at, "id": key})
         lines.append({"event": "reviewed", "at": at, "id": key, "serious": 0, "tokens": 1})
         lines.append({"event": "closed", "at": at, "id": key, "outcome": "posted"})
-    with (auto.STATE / "ledger.jsonl").open("a") as file:
+    with (auto.state_folder() / "ledger.jsonl").open("a") as file:
         file.writelines(json.dumps(line) + "\n" for line in lines)
 
 
@@ -147,7 +148,7 @@ def test_a_crash_after_the_ledger_entry_counts(world, monkeypatch):
     def killed(*_, **__):
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(auto.subprocess, "run", killed)
+    monkeypatch.setattr(auto, "run_reviewer", killed)
     with pytest.raises(KeyboardInterrupt):
         auto.run()
     assert len(auto.used(auto.read_ledger())) == 1
@@ -157,7 +158,7 @@ def test_a_crash_after_the_ledger_entry_counts(world, monkeypatch):
 @pytest.mark.parametrize("damage", ["missing", "empty", "cut off", "readable", "nonsense"])
 def test_missing_or_damaged_files_stop_everything(world, name, damage):
     world.pull()
-    path = auto.STATE / name
+    path = auto.state_folder() / name
     if damage == "missing":
         path.unlink()
     elif damage == "readable":
@@ -171,6 +172,25 @@ def test_missing_or_damaged_files_stop_everything(world, name, damage):
     assert not world.comments
 
 
+@pytest.mark.parametrize("setting", ["", "reviews", "./reviews", "~/reviews"])
+def test_a_state_folder_that_is_not_absolute_stops_everything(
+    world, monkeypatch, tmp_path, setting
+):
+    world.pull()
+    monkeypatch.chdir(tmp_path)
+    before = sorted(tmp_path.rglob("*"))
+    monkeypatch.setenv("ADVERSARIAL_REVIEW_STATE", setting)
+    for command in (auto.pending, auto.run, auto.status, auto.setup):
+        with pytest.raises(auto.Stop, match="absolute path"):
+            command()
+    assert sorted(tmp_path.rglob("*")) == before
+
+
+def test_the_state_folder_has_a_neutral_default(monkeypatch):
+    monkeypatch.delenv("ADVERSARIAL_REVIEW_STATE", raising=False)
+    assert auto.state_folder() == Path.home() / ".local/state/adversarial-review"
+
+
 def test_a_ledger_line_without_its_start_is_damage(world):
     auto.record("reviewed", id="unknown", serious=0, tokens=1)
     with pytest.raises(auto.Stop, match="damaged"):
@@ -178,7 +198,7 @@ def test_a_ledger_line_without_its_start_is_damage(world):
 
 
 def test_the_private_files_have_mode_600(world):
-    assert (auto.STATE / "ledger.jsonl").stat().st_mode & 0o777 == 0o600
+    assert (auto.state_folder() / "ledger.jsonl").stat().st_mode & 0o777 == 0o600
 
 
 # --- Which pull requests
@@ -281,15 +301,15 @@ def test_a_busy_machine_spends_nothing(world, monkeypatch):
 
 
 @pytest.mark.parametrize("repo", [None, {"private": False, "visibility": "public"}])
-def test_nothing_is_posted_unless_the_repository_is_private(world, repo):
+def test_nothing_is_posted_unless_the_repository_is_private(world, repo, monkeypatch):
     world.pull()
     reviewer = world.reviewer
 
-    def goes_public(command, **options):
+    def goes_public(command, lock):
         world.repo = repo
-        return reviewer(command, **options)
+        return reviewer(command, lock)
 
-    auto.subprocess.run = goes_public
+    monkeypatch.setattr(auto, "run_reviewer", goes_public)
     with pytest.raises(auto.Stop, match="not confirmed private"):
         auto.run()
     assert not world.comments
@@ -307,7 +327,7 @@ def test_a_listed_public_repository_stops_before_a_review(world):
 def test_a_repository_taken_off_the_list_gets_no_comment(world):
     world.pull()
     auto.run(hold=True)
-    (auto.STATE / "repositories.txt").write_text("example-org/other\n")
+    (auto.state_folder() / "repositories.txt").write_text("example-org/other\n")
     with pytest.raises(auto.Stop, match="not listed"):
         auto.run()
     assert not world.comments
@@ -320,7 +340,7 @@ def test_a_changed_or_closed_pull_request_gets_no_comment(world, change):
     world.pulls[0] |= change
     assert "saved, not posted" in auto.run()
     assert not world.comments
-    assert list((auto.STATE / "results").glob("*.json"))
+    assert list((auto.state_folder() / "results").glob("*.json"))
 
 
 def test_a_comment_whose_answer_was_lost_is_not_posted_again(world):
@@ -364,6 +384,27 @@ def test_github_is_called_with_pages_and_errors_stay_quiet(monkeypatch):
     assert calls[0] == ("gh", "api", "graphql", "--paginate")
     with pytest.raises(auto.Stop, match=r"^GitHub did not answer as expected$"):
         auto.github("x", body={"body": "kettle"})
+
+
+def test_a_reviewer_that_takes_too_long_ends_its_session(tmp_path, monkeypatch):
+    """The real reviewer, with a pretend claude that never answers."""
+    claude = tmp_path / "claude"
+    claude.write_text(f"#!/bin/sh\necho $$ > {tmp_path}/pid\nexec sleep 60\n")
+    claude.chmod(0o755)
+    script = (
+        "import signal, review; from pathlib import Path; "
+        "signal.signal(signal.SIGTERM, review.stop); "
+        f"review.ask('x', {{}}, Path({str(tmp_path)!r}), 'low')"
+    )
+    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+    monkeypatch.setenv("PYTHONPATH", str(Path(auto.__file__).parent))
+    monkeypatch.setattr(auto, "REVIEW_SECONDS", 2)
+    command = [sys.executable, "-B", "-c", script]
+    with (tmp_path / "lock").open("w") as lock, pytest.raises(subprocess.TimeoutExpired):
+        auto.run_reviewer(command, lock)
+    pid = int((tmp_path / "pid").read_text())
+    with pytest.raises(ProcessLookupError):
+        os.kill(pid, 0)
 
 
 # --- Untrusted text

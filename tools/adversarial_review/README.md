@@ -48,18 +48,19 @@ one comment for each. It never approves, blocks, labels or merges. Nothing in th
 starts it.
 
 ```sh
-python3 -B auto_review.py setup    # save the switch-on time
-python3 -B auto_review.py pending  # exit 0 only if a review can start now; uses no AI
-python3 -B auto_review.py run      # review one pull request and comment on it
-python3 -B auto_review.py status   # reviews used, tokens and what is waiting
+python3 -B tools/adversarial_review/auto_review.py setup    # save the switch-on time
+python3 -B tools/adversarial_review/auto_review.py pending  # exit 0 only if a review can start now; uses no AI
+python3 -B tools/adversarial_review/auto_review.py run      # review one pull request and comment on it
+python3 -B tools/adversarial_review/auto_review.py status   # reviews used, tokens and what is waiting
 ```
 
 `run --pull OWNER/NAME#NUMBER` reviews that one, even if it was ready before the switch-on.
 `run --hold` stops before posting, so that you can read the comment. The next `run` posts it.
 
-Its private folder is `~/.local/state/agent/own-reviews/`. Before `setup`, write
-`repositories.txt` there with mode 600 and one `owner/name` per line. The folder also holds the
-full results and `ledger.jsonl`, which gets a line before each review starts.
+Its private folder is `~/.local/state/adversarial-review/`. `ADVERSARIAL_REVIEW_STATE` can name
+another one, as an absolute path; an empty or relative value stops the script. Before `setup`,
+write `repositories.txt` there with mode 600 and one `owner/name` per line. The folder also holds
+the full results and `ledger.jsonl`, which gets a line before each review starts.
 
 - At most 50 reviews start in any 7 days. Failures, crashes, second reviews and tests count.
   If the ledger or the list is missing, damaged or readable by others, nothing runs.

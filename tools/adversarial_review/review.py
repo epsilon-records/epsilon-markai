@@ -7,6 +7,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tarfile
@@ -26,6 +27,11 @@ TOKEN_TYPES = {
     "output": "outputTokens",
 }
 LOCK_FILES = ("package-lock.json", "pnpm-lock.yaml", "yarn.lock", "uv.lock", "poetry.lock")
+# Git sets these for hooks. They would point our own git commands at the caller's repository.
+CALLER_REPOSITORY = {
+    *("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"),
+    *("GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES"),
+}
 PROMPT = Path(__file__).with_name("prompt.md")
 
 
@@ -68,9 +74,13 @@ def clean_env():
     return {key: os.environ[key] for key in ("HOME", "PATH", "LANG", "TMPDIR") if key in os.environ}
 
 
+def outside_env():
+    return {key: value for key, value in os.environ.items() if key not in CALLER_REPOSITORY}
+
+
 def output_of(*command, cwd=None):
     done = subprocess.run(  # noqa: S603
-        command, cwd=cwd, capture_output=True, text=True, check=False
+        command, cwd=cwd, env=outside_env(), capture_output=True, text=True, check=False
     )
     if done.returncode:
         raise ReviewError(f"{command[0]} failed: {done.stderr.strip()}")
@@ -112,10 +122,11 @@ def export(url, commit, merge_base, folder):
         without_locks = ("--", ".", *(f":(exclude,glob)**/{name}" for name in LOCK_FILES))
         output_of(*diff, f"--output={folder / 'change.diff'}", *without_locks, cwd=store)
         added = deleted = 0
-        for row in output_of(*diff, "--numstat", cwd=store).splitlines():
+        rows = output_of(*diff, "--numstat", cwd=store).splitlines()
+        for row in rows:
             plus, minus, _ = row.split("\t", 2)
             added, deleted = added + int(plus.strip("-") or 0), deleted + int(minus.strip("-") or 0)
-    if not added and not deleted:
+    if not rows:
         raise ReviewError("the diff is empty; check --base")
     return {"lines_added": added, "lines_deleted": deleted, "links_left_out": links}
 
@@ -198,9 +209,12 @@ def ask(prompt, answer_schema, folder, effort, token_limit=TOKEN_LIMIT):
         | {"list_price_usd": used["costUSD"]}
         for model, used in result["modelUsage"].items()
     }
+    total = sum(used[name] for used in models.values() for name in TOKEN_TYPES)
+    if total > token_limit:
+        raise ReviewError(f"stopped: more than {token_limit} tokens")
     return result["structured_output"], {
         "models": models,
-        "tokens": sum(used[name] for used in models.values() for name in TOKEN_TYPES),
+        "tokens": total,
         "seconds": round(time.monotonic() - started),
         "denied": [denial["tool_input"] for denial in result.get("permission_denials", [])],
     }
@@ -246,7 +260,13 @@ def review(folder, effort):
     return {"findings": kept, "dropped": dropped, "sessions": sessions}
 
 
+def stop(*_):
+    """Leave through every `finally`, which end the session and remove the copy."""
+    raise ReviewError("stopped by a signal")
+
+
 def main():
+    signal.signal(signal.SIGTERM, stop)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repo", help="owner/name")
     parser.add_argument("target", help="pull request number or commit")

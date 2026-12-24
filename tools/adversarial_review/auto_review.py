@@ -16,7 +16,6 @@ from pathlib import Path
 
 import review
 
-STATE = Path.home() / ".local/state/agent/own-reviews"
 WEEKLY_LIMIT = 50
 WEEK = 7 * 24 * 3600
 STARTS_PER_PULL = 2
@@ -57,8 +56,18 @@ class Stop(Exception):
 # --- Private files
 
 
+def state_folder():
+    """A wrong setting must stop everything, not start a new, empty ledger elsewhere."""
+    chosen = os.environ.get("ADVERSARIAL_REVIEW_STATE")
+    if chosen is None:
+        return Path.home() / ".local/state/adversarial-review"
+    if not Path(chosen).is_absolute():
+        raise Stop("ADVERSARIAL_REVIEW_STATE must be an absolute path")
+    return Path(chosen)
+
+
 def repositories():
-    path = STATE / "repositories.txt"
+    path = state_folder() / "repositories.txt"
     try:
         if path.stat().st_mode & 0o077:
             raise Stop("the repository list can be read by others; set its mode to 600")
@@ -71,7 +80,7 @@ def repositories():
 
 
 def read_ledger():
-    path = STATE / "ledger.jsonl"
+    path = state_folder() / "ledger.jsonl"
     try:
         if path.stat().st_mode & 0o077:
             raise Stop("the ledger can be read by others; set its mode to 600")
@@ -97,7 +106,7 @@ def record(event, **fields):
     """Add one line to the ledger and make sure that it is on the disk."""
     line = json.dumps({"event": event, "at": time.time()} | fields) + "\n"
     flags = os.O_WRONLY | os.O_APPEND | (os.O_CREAT if event == "setup" else 0)
-    descriptor = os.open(STATE / "ledger.jsonl", flags, 0o600)
+    descriptor = os.open(state_folder() / "ledger.jsonl", flags, 0o600)
     try:
         os.write(descriptor, line.encode())
         os.fsync(descriptor)
@@ -107,7 +116,7 @@ def record(event, **fields):
 
 @contextmanager
 def locked():
-    with (STATE / "lock").open("a") as file:
+    with (state_folder() / "lock").open("a") as file:
         try:
             fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as error:
@@ -341,7 +350,27 @@ def comment(result):
 
 
 def result_path(start):
-    return STATE / "results" / f"{start['id']}.json"
+    return state_folder() / "results" / f"{start['id']}.json"
+
+
+def run_reviewer(command, lock):
+    """Return the exit status and errors. The reviewer never outlives a timeout or interrupt."""
+    # The reviewer keeps the lock if this process is killed.
+    process = subprocess.Popen(  # noqa: S603
+        command,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        text=True,
+        pass_fds=(lock.fileno(),),
+    )
+    try:
+        _, errors = process.communicate(timeout=REVIEW_SECONDS)
+    except BaseException:
+        process.terminate()  # It ends its own Claude session first.
+        process.wait()
+        raise
+    return process.returncode, errors
 
 
 def review_pull(pull, lock):
@@ -352,20 +381,10 @@ def review_pull(pull, lock):
     command = [sys.executable, "-B", str(Path(review.__file__)), pull["repo"], pull["commit"]]
     command += ["--base", pull["base"], "--output", str(result_path(start))]
     try:
-        # The reviewer keeps the lock if this process is killed.
-        done = subprocess.run(  # noqa: S603
-            command,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.PIPE,
-            text=True,
-            timeout=REVIEW_SECONDS,
-            pass_fds=(lock.fileno(),),
-            check=False,
-        )
-        if done.returncode:
+        status, errors = run_reviewer(command, lock)
+        if status:
             # Only the reviewer's own words. What follows could quote the pull request.
-            reason = re.findall(r"^review: ([a-zA-Z ]+)", done.stderr, re.MULTILINE)
+            reason = re.findall(r"^review: ([a-zA-Z ]+)", errors, re.MULTILINE)
             raise Stop(f"the review failed: {reason[0] if reason else 'unexpected error'}")
         result = json.loads(result_path(start).read_text())
         serious = sum(finding["severity"] == "serious" for finding in result["findings"])
@@ -420,7 +439,7 @@ def post(start):
 def setup():
     """Save the switch-on time. The ledger keeps every earlier line."""
     repositories()
-    results = STATE / "results"
+    results = state_folder() / "results"
     with locked():
         if results.exists():
             read_ledger()

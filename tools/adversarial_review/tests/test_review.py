@@ -1,3 +1,4 @@
+import itertools
 import json
 import os
 import subprocess
@@ -27,12 +28,14 @@ def git(folder, *arguments):
     name = ("-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false")
     command = ("git", *name, *arguments)
     return subprocess.run(  # noqa: S603
-        command, cwd=folder, check=True, capture_output=True, text=True
+        command, cwd=folder, env=review.outside_env(), check=True, capture_output=True, text=True
     ).stdout
 
 
 @pytest.fixture
-def exported(tmp_path):
+def exported(tmp_path, monkeypatch):
+    monkeypatch.setenv("GIT_DIR", str(tmp_path / "caller"))
+    monkeypatch.setenv("GIT_INDEX_FILE", str(tmp_path / "caller-index"))
     origin, folder = tmp_path / "origin", tmp_path / "work"
     origin.mkdir()
     folder.mkdir()
@@ -73,6 +76,29 @@ def test_the_change_cannot_hide_files_or_add_links(exported):
     assert size["links_left_out"] == ["link"]
 
 
+def test_a_change_without_text_lines_is_not_empty(tmp_path):
+    git(tmp_path, "init", "-q")
+    (tmp_path / "tea.png").write_bytes(b"\0one")
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "-qm", "base")
+    commits = [git(tmp_path, "rev-parse", "HEAD").strip()]
+    (tmp_path / "tea.png").write_bytes(b"\0two")
+    git(tmp_path, "commit", "-qam", "binary")
+    commits.append(git(tmp_path, "rev-parse", "HEAD").strip())
+    git(tmp_path, "mv", "tea.png", "pot.png")
+    git(tmp_path, "commit", "-qm", "rename")
+    commits.append(git(tmp_path, "rev-parse", "HEAD").strip())
+    for place, (base, commit) in enumerate(itertools.pairwise(commits)):
+        folder = tmp_path / f"work{place}"
+        folder.mkdir()
+        size = review.export(tmp_path.as_uri(), commit, base, folder)
+        assert (size["lines_added"], size["lines_deleted"]) == (0, 0)
+        assert (folder / "change.diff").read_text()
+        with pytest.raises(review.ReviewError, match="empty"):
+            (folder / "same").mkdir()
+            review.export(tmp_path.as_uri(), commit, commit, folder / "same")
+
+
 def test_lock_files_are_in_the_copy_but_not_in_the_diff(exported):
     folder, size = exported
     assert (folder / "code/uv.lock").exists()
@@ -93,6 +119,18 @@ def test_the_token_limit_counts_each_message_once():
     assert follow(START, message("a", 60), message("a", 60), RESULT)
     with pytest.raises(review.ReviewError, match="tokens"):
         follow(START, message("a", 60), message("b", 60), RESULT)
+
+
+def test_the_token_limit_covers_the_final_total(tmp_path, monkeypatch):
+    used = dict.fromkeys(review.TOKEN_TYPES.values(), 30) | {"costUSD": 0}
+    result = RESULT | {"modelUsage": {"m": used}}
+    lines = "\n".join(json.dumps(event) for event in (START, message("a", 1), result))
+    monkeypatch.setattr(
+        review, "claude_command", lambda *_: ["sh", "-c", 'cat >/dev/null; echo "$0"', lines]
+    )
+    assert review.ask("x", {}, tmp_path, "low", 120)[1]["tokens"] == 120
+    with pytest.raises(review.ReviewError, match="more than 119 tokens"):
+        review.ask("x", {}, tmp_path, "low", 119)
 
 
 @pytest.mark.parametrize("last", [[], [RESULT | {"is_error": True}]])
