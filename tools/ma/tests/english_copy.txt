@@ -64,6 +64,8 @@ print(prose)
 Explore the Python reference ↗
 MarkAI
 MIT License ↗
+System status (opens in new tab)
+System status
 Made with ❤️ by Epsilon
 Page not found · MarkAI
 MarkAI

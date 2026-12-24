@@ -36,6 +36,8 @@
   "start_python": "Plak dit in de Python-prompt. De parser geeft de instructies en de resterende Markdown terug zonder opdrachten uit te voeren.",
   "start_reference": "Bekijk de Python-referentie",
   "footer_license": "MIT-licentie",
+  "footer_status": "Systeemstatus",
+  "footer_status_label": "Systeemstatus (opent in nieuw tabblad)",
   "notfound_title": "Pagina niet gevonden",
   "notfound_back": "Terug naar MarkAI"
 }

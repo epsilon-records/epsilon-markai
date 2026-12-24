@@ -36,6 +36,8 @@
   "start_python": "Paste this into the Python prompt. The parser returns instructions and the remaining Markdown without executing any commands.",
   "start_reference": "Explore the Python reference",
   "footer_license": "MIT License",
+  "footer_status": "System status",
+  "footer_status_label": "System status (opens in new tab)",
   "notfound_title": "Page not found",
   "notfound_back": "Back to MarkAI"
 }
