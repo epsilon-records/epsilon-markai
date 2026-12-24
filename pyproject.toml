@@ -9,7 +9,8 @@ license = "MIT"
 # The reference implementation and the scheduled repository crawler.
 packages = [
     { include = "ma", from = "tools" },
-    { include = "markai_crawler", from = "tools" }
+    { include = "markai_crawler", from = "tools" },
+    { include = "rsi", from = "tools" }
 ]
 
 [tool.poetry.scripts]
@@ -17,6 +18,8 @@ packages = [
 ma = "ma.markai_cli.main:app"
 # Scheduled crawler. Dry run unless its configuration says otherwise.
 markai-crawler = "markai_crawler.cli:main"
+# Self-improvement inbox. Read-only ingest; proposals only, never merges.
+rsi = "rsi.cli:main"
 
 [tool.poetry.dependencies]
 python = "^3.11"

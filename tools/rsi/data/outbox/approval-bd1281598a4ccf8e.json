@@ -1,0 +1,76 @@
+{
+  "action": "propose_pr",
+  "created_at": "2026-12-24T01:09:12Z",
+  "description": "## Recurring failure: epsilon-records/epsilonkit: Enforce changed-code quality \u2014 do not use any type assertions. use a type annotation, `satisfies`, or a type guard instead (`as const` is allowed). if a cast is unavoidable, put `// oxlint-disable-next-line typescript/consistent-type-assertions -- safety: <why this cast is sound>` on the line above it.\n\n- Signature: `bd1281598a4ccf8e`\n- Source: `github_actions`\n- Occurrences: 4 (first 2026-12-23T22:36:32+00:00, last 2026-12-23T22:51:27+00:00)\n- Score: 10.8 = frequency 4.0 x severity 3.0 x tractability 0.9 (lint)\n\n### Evidence\n- https://github.com/epsilon-records/epsilonkit/actions/runs/51457410314\n- https://github.com/epsilon-records/epsilonkit/actions/runs/51456222194\n- https://github.com/epsilon-records/epsilonkit/actions/runs/51454894494\n- https://github.com/epsilon-records/epsilonkit/actions/runs/51454830428\n\n### Smallest fix\nFix the failing check with the smallest edit that satisfies the rule, and let the same CI job prove it.\n\n### Blast radius\nOne or a few source files in epsilon-records/epsilonkit; the failing workflow only.\n\n### Rollback\nClose the draft pull request without merging and delete its branch; main is never written.\n\n### Handoffs\n- Remediation (item 736): True\n- Approval (item 897): required before anything is merged\n- Owner: natehouk",
+  "done_means": "The signature bd1281598a4ccf8e stops recurring in epsilon-records/epsilonkit: the fix is merged by a person, or the entry is explicitly dismissed.",
+  "evidence": [
+    "https://github.com/epsilon-records/epsilonkit/actions/runs/51457410314",
+    "https://github.com/epsilon-records/epsilonkit/actions/runs/51456222194",
+    "https://github.com/epsilon-records/epsilonkit/actions/runs/51454894494",
+    "https://github.com/epsilon-records/epsilonkit/actions/runs/51454830428"
+  ],
+  "finding": {
+    "blast_radius": "One or a few source files in epsilon-records/epsilonkit; the failing workflow only.",
+    "created_at": "2026-12-24T01:09:12Z",
+    "evidence": [
+      "https://github.com/epsilon-records/epsilonkit/actions/runs/51457410314",
+      "https://github.com/epsilon-records/epsilonkit/actions/runs/51456222194",
+      "https://github.com/epsilon-records/epsilonkit/actions/runs/51454894494",
+      "https://github.com/epsilon-records/epsilonkit/actions/runs/51454830428"
+    ],
+    "message": "do not use any type assertions. use a type annotation, `satisfies`, or a type guard instead (`as const` is allowed). if a cast is unavoidable, put `// oxlint-disable-next-line typescript/consistent-type-assertions -- safety: <why this cast is sound>` on the line above it.",
+    "owner": "natehouk",
+    "paths": [
+      ".github",
+      "src/main/speech/fish-audio-voice-client.test.ts",
+      "src/main/speech/fish-audio-voice-client.ts",
+      "src/main/speech/cloned-voice-speak.test.ts",
+      "src/renderer/src/components/settings/voice/VoiceCloneForm.tsx",
+      "src/main/epsilonkit-profiles/orca-config-import/orca-config-import.ts",
+      "src/main/epsilonkit-profiles/orca-config-import/orca-config-import-plan.test.ts",
+      "src/renderer/src/components/settings/general/orca-config-import/useOrcaConfigImport.test.ts",
+      "src/main/bots/bot-slug-rename.test.ts"
+    ],
+    "proposed_fix": "Fix the failing check with the smallest edit that satisfies the rule, and let the same CI job prove it.",
+    "rollback": "Close the draft pull request without merging and delete its branch; main is never written.",
+    "score": 10.8,
+    "score_inputs": {
+      "category": "lint",
+      "count": 4,
+      "formula": "frequency * severity * tractability",
+      "frequency": 4.0,
+      "frequency_cap": 20,
+      "severity": 3.0,
+      "tractability": 0.9
+    },
+    "signature": "bd1281598a4ccf8e",
+    "source": "github_actions",
+    "summary": "epsilon-records/epsilonkit: Enforce changed-code quality \u2014 do not use any type assertions. use a type annotation, `satisfies`, or a type guard instead (`as const` is allowed). if a cast is unavoidable, put `// oxlint-disable-next-line typescript/consistent-type-assertions -- safety: <why this cast is sound>` on the line above it.",
+    "target": "epsilon-records/epsilonkit"
+  },
+  "owner": "natehouk",
+  "paths": [
+    ".github",
+    "src/main/speech/fish-audio-voice-client.test.ts",
+    "src/main/speech/fish-audio-voice-client.ts",
+    "src/main/speech/cloned-voice-speak.test.ts",
+    "src/renderer/src/components/settings/voice/VoiceCloneForm.tsx",
+    "src/main/epsilonkit-profiles/orca-config-import/orca-config-import.ts",
+    "src/main/epsilonkit-profiles/orca-config-import/orca-config-import-plan.test.ts",
+    "src/renderer/src/components/settings/general/orca-config-import/useOrcaConfigImport.test.ts",
+    "src/main/bots/bot-slug-rename.test.ts"
+  ],
+  "score": 10.8,
+  "score_inputs": {
+    "category": "lint",
+    "count": 4,
+    "formula": "frequency * severity * tractability",
+    "frequency": 4.0,
+    "frequency_cap": 20,
+    "severity": 3.0,
+    "tractability": 0.9
+  },
+  "signature": "bd1281598a4ccf8e",
+  "target": "epsilon-records/epsilonkit",
+  "title": "RSI: fix recurring failure failure in epsilon-records/epsilonkit"
+}
