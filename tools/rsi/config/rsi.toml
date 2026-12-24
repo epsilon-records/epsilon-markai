@@ -1,0 +1,72 @@
+# RSI self-improvement inbox. Every setting has a default in rsi/config.py; this
+# file is the reference and the one the CLI loads when --config is omitted.
+#
+# No secret belongs here. The adapters read from gh and orca logins only and
+# refer to a secret by name, never by value.
+
+[store]
+# Append-only JSONL logs and the human-readable outbox. Relative to this file.
+directory = "../data"
+
+[github]
+# A small list on purpose. Add repositories as they earn a route.
+repos = ["epsilon-records/epsilonkit", "epsilon-records/markai"]
+limit = 80
+max_failed_runs = 20
+lookback_days = 30
+exclude_workflows = ["Dependabot Updates"]
+
+[orca]
+# The shipped default reads worker escalations. Set this to
+# ["orca", "bot", "work", "list", "--json"] on an Orca build that exposes it.
+command = ["orca", "orchestration", "inbox", "--json", "--limit", "400"]
+types = ["escalation"]
+
+[score]
+default_severity = 2.0
+default_tractability = 0.4
+frequency_cap = 20
+
+[score.severity]
+Check = 3.0
+"PR Checks" = 3.0
+"code quality" = 3.0
+
+[score.tractability]
+# An account or spending block is not a code change, so it scores near zero.
+billing = 0.0
+infrastructure = 0.2
+format = 1.0
+lint = 0.9
+typecheck = 0.8
+test = 0.6
+other = 0.4
+
+# First matching route wins. `propose_pr` hands the finding to remediation (item
+# 736); `orca_item` only files a triage item. Both go through approval (item 897).
+[[routes]]
+repo = "epsilon-records/epsilonkit"
+workflow = "PR Checks"
+action = "propose_pr"
+target = "epsilon-records/epsilonkit"
+owner = "natehouk"
+reason = "CI lint and typecheck failures are code-fixable in the target repository"
+proposed_fix = "Fix the failing check with the smallest edit that satisfies the rule, and let the same CI job prove it."
+blast_radius = "One or a few source files in epsilon-records/epsilonkit; the failing workflow only."
+rollback = "Close the draft pull request without merging and delete its branch; main is never written."
+
+[[routes]]
+repo = "epsilon-records/markai"
+action = "propose_pr"
+target = "epsilon-records/markai"
+owner = "natehouk"
+reason = "The markai check job is the repository's own gate"
+proposed_fix = "Apply the formatter or fix the reported finding, then rerun scripts/check."
+blast_radius = "One or a few files under tools/; the Check workflow only."
+rollback = "Close the draft pull request without merging and delete its branch; main is never written."
+
+[integrations]
+# Swap these names when item 736 and item 897 publish their interfaces.
+remediation = "stub"
+approval = "stub"
+owner = "natehouk"
