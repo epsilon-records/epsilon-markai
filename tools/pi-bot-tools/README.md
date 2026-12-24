@@ -11,7 +11,8 @@ own versions of these tools.
 | `web-read.mjs`   | `web_read`   | Reads one public web page as text.                                              |
 
 They work with any model that can call tools. None of them needs a key, an account, a
-Claude sign-in or an npm package. They were tested with Pi 1.11.0 on Linux.
+Claude sign-in or an npm package. They are tested on Linux with the Pi version in
+[pi-version.txt](pi-version.txt).
 
 ## Try it
 
@@ -112,5 +113,28 @@ node --test tools/pi-bot-tools/tests/*.test.mjs
 They need Node 22 or newer and `pi` on the `PATH`. They run the real Pi in RPC mode, as
 Orca does, with a scripted model on this machine and a temporary settings folder. They use
 no network, sign-in or key.
+
+## Move to a new Pi version
+
+We use one exact version of Pi, recorded in `pi-version.txt`. To move to another:
+
+1. Check it. This needs no change to the Pi that is installed:
+
+   ```sh
+   node tools/pi-bot-tools/check-pi-version.mjs 1.12.0
+   ```
+
+2. If it passes, change `pi-version.txt` in a pull request.
+3. Upgrade the shared Pi only after that is merged **and Nate has approved the upgrade**.
+
+Without a version, the command checks the recorded one. It takes 30 to 80 seconds. It
+installs Pi from npm in a private folder under `~/.cache/agent/tmp/`, without running
+install scripts, and runs the tests above with that copy. It ends with `PASSED` or
+`FAILED`, and with an exit code other than 0 if the install fails, the version differs, a
+test fails or is skipped, or a test used another Pi. It then deletes the folder.
+
+It uses the network only to install, and it passes no key, sign-in or setting on. npm picks
+the newest allowed versions of Pi's own dependencies, which can differ from those
+of Pi's installer.
 
 [REVIEW.md](REVIEW.md) lists the existing packages that were considered instead.

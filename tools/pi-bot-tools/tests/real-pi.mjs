@@ -11,6 +11,9 @@ import { createInterface } from "node:readline";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
+// check-pi-version.mjs sets this. Each Pi then writes down its version and path.
+const usedLog = process.env.PI_USED_LOG;
+
 export const extension = (name) =>
   fileURLToPath(new URL(`../${name}.mjs`, import.meta.url));
 
@@ -90,6 +93,7 @@ export async function startPi({ extensions, steps = [], session, cwd, env }) {
     PATH: process.env.PATH,
     HOME: folder,
     TMPDIR: folder,
+    ...(usedLog ? { PI_USED_LOG: usedLog } : {}),
     ...env,
   };
   const child = spawn(
@@ -99,7 +103,12 @@ export async function startPi({ extensions, steps = [], session, cwd, env }) {
       ...["--provider", "local", "--model", "scripted"],
       ...(session ? ["--session", session] : ["--no-session"]),
       ...["--no-extensions", "--no-skills", "--no-context-files"],
-      ...extensions.flatMap((path) => ["--extension", path]),
+      ...[
+        ...extensions,
+        ...(usedLog
+          ? [fileURLToPath(new URL("used-pi.mjs", import.meta.url))]
+          : []),
+      ].flatMap((path) => ["--extension", path]),
     ],
     { cwd: cwd ?? folder, env: childEnv, stdio: ["pipe", "pipe", "pipe"] },
   );
