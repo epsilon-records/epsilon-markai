@@ -172,5 +172,13 @@ Netlify reads response headers from `website/_headers`. The content security
 policy blocks inline scripts and styles, so keep both in separate files. The
 Python tests check the page metadata, crawler files and headers.
 
+Every Netlify deploy, previews included, first runs `tools/lighthouse/run.sh`. It audits
+`/`, `/nl/` and `/de/` three times each with Lighthouse's mobile settings and blocks the
+deploy unless the median is 100 for performance, accessibility, best practices and SEO.
+The log says `LIGHTHOUSE SCORE TOO LOW` for a low score and `LIGHTHOUSE AUDIT FAILED TO RUN`
+if the audit itself broke, which also blocks. Run the script locally with Node.js 22.19 or
+later; set `CHROME_PATH` to use your own Chrome. The audit serves `website/` without
+`website/_headers`.
+
 `website/humans.txt` credits the team and lists what the site is built with.
 Update its date when the site changes.
