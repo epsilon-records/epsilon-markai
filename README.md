@@ -113,6 +113,7 @@ _MarkAI is designed for clarity, efficiency, and scalability. Here's a quick gla
 - `vscode-extension/` - The VSCode extension directory for interactive experiences.
 - `tools/ma/` - CLI tools, the core engine, the plugin management system, and tests.
 - `tools/markai_crawler/` - A daily crawler that carries out allowed instructions through pull requests. See its [README](tools/markai_crawler/README.md).
+- `tools/pi-bot-tools/` - Background commands and web access for bots that run on Pi. See its [README](tools/pi-bot-tools/README.md).
 
 ---
 

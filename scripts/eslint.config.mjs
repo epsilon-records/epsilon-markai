@@ -22,4 +22,8 @@ export default [
     files: ["**/*.cjs", "vscode-extension/**/*.js"],
     languageOptions: { sourceType: "commonjs", globals: globals.node },
   },
+  {
+    files: ["tools/pi-bot-tools/**/*.mjs"],
+    languageOptions: { globals: globals.node },
+  },
 ];
