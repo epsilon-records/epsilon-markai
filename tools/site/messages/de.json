@@ -36,6 +36,8 @@
   "start_python": "Füge das in den Python-Prompt ein. Der Parser gibt die Anweisungen und das übrige Markdown zurück, ohne Befehle auszuführen.",
   "start_reference": "Zur Python-Referenz",
   "footer_license": "MIT-Lizenz",
+  "footer_status": "Systemstatus",
+  "footer_status_label": "Systemstatus (öffnet in neuem Tab)",
   "notfound_title": "Seite nicht gefunden",
   "notfound_back": "Zurück zu MarkAI"
 }
