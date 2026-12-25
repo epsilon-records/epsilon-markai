@@ -10,6 +10,7 @@ license = "MIT"
 packages = [
     { include = "ma", from = "tools" },
     { include = "markai_crawler", from = "tools" },
+    { include = "model_router", from = "tools" },
     { include = "rsi", from = "tools" }
 ]
 
@@ -20,6 +21,8 @@ ma = "ma.markai_cli.main:app"
 markai-crawler = "markai_crawler.cli:main"
 # Self-improvement inbox. Read-only ingest; proposals only, never merges.
 rsi = "rsi.cli:main"
+# Budget-aware model router. Selects a model and enforces the budget.
+model-router = "model_router.cli:main"
 
 [tool.poetry.dependencies]
 python = "^3.11"
