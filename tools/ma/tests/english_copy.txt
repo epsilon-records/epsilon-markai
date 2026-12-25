@@ -5,6 +5,7 @@ Main
 MarkAI
 Examples
 Quickstart
+Paper
 Specification ↗
 GitHub ↗
 Open source · MIT license

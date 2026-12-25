@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MarkAI in the native-AI ecosystem · MarkAI</title>
+    <meta name="description" content="How Epsilon uses MarkAI, the instruction markup for Markdown, across EpsilonKit, Epsilon Code, Epsilon CEO and a shared model router." />
+    <meta name="theme-color" content="#fbf9f2" />
+    <link rel="canonical" href="https://markai.tools/paper/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="MarkAI" />
+    <meta property="og:url" content="https://markai.tools/paper/" />
+    <meta property="og:title" content="MarkAI in the native-AI ecosystem · MarkAI" />
+    <meta property="og:description" content="How Epsilon uses MarkAI, the instruction markup for Markdown, across EpsilonKit, Epsilon Code, Epsilon CEO and a shared model router." />
+    <meta property="og:image" content="https://markai.tools/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="MarkAI — Write AI instructions in Markdown" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="MarkAI in the native-AI ecosystem · MarkAI" />
+    <meta name="twitter:description" content="How Epsilon uses MarkAI, the instruction markup for Markdown, across EpsilonKit, Epsilon Code, Epsilon CEO and a shared model router." />
+    <meta name="twitter:image" content="https://markai.tools/share.png" />
+    <meta name="twitter:image:alt" content="MarkAI — Write AI instructions in Markdown" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="author" href="/humans.txt" type="text/plain" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/paper/paper.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <nav class="wrap" aria-label="Main">
+        <a class="brand" href="/"
+          ><img src="/mark.svg" alt="" width="34" height="34" />MarkAI</a
+        ><a href="/#examples">Examples</a><a href="/#start">Quickstart</a
+        ><a href="/paper/" aria-current="page">Paper</a
+        ><a
+          class="spec"
+          href="https://github.com/epsilon-records/markai/blob/main/SPEC.md"
+          hreflang="en"
+          >Specification ↗</a
+        ><a class="github" href="https://github.com/epsilon-records/markai"
+          >GitHub ↗</a
+        >
+      </nav>
+    </header>
+    <main id="main" tabindex="-1" class="wrap paper">
+<h1>MarkAI in the native-AI ecosystem</h1>
+<p><em>How Epsilon writes instructions its agents can carry out</em></p>
+<p><strong>Published:</strong> markai.tools/paper · <strong>Status:</strong> draft for review · <strong>Date:</strong> 25 December 2026</p>
+<hr />
+<h2>Abstract</h2>
+<p>MarkAI is an instruction layer for Markdown. A line beginning <code>@ai:</code> is an
+instruction; the rest of the document is still a document. We built the parser,
+a command-line tool and a VS Code extension in the <a href="https://github.com/epsilon-records/markai">markai
+repository</a>, and then used the format
+and the repository as the hitching post for the agent tooling behind our own
+products. This paper describes what MarkAI is, the native-AI ecosystem it sits
+inside — EpsilonKit, Epsilon Code, Epsilon CEO, the budget-aware model router
+and EpsilonKit ID — and how we actually use it: a crawler that carries out
+instructions in our repositories, an RSI self-improvement inbox, Pi bot tools, a
+self-starting adversarial code reviewer, and a classical, explainable model
+auto-router. We also say plainly what is finished, what is still rough, and what
+we have deliberately left as a design proposal rather than shipped code.</p>
+<h2>1. What MarkAI is</h2>
+<p>MarkAI is a strict extension of Markdown. Instructions use the <code>@ai:</code> prefix, and
+a slash command must be defined before it is called:</p>
+<pre><code class="language-text">@ai:def /update_docs locked=&quot;true&quot;
+@ai:end
+@ai: /update_docs paths=&quot;README.md, docs/**/*.md&quot; purpose=&quot;Keep setup steps correct.&quot;
+</code></pre>
+<p>A reader who ignores <code>@ai:</code> sees ordinary prose. A MarkAI-aware tool sees a
+structured instruction with a command and a dictionary of attributes. The
+<a href="https://github.com/epsilon-records/markai/tree/main/tools/ma">reference implementation</a>
+is a small Python package with three faces:</p>
+<ul>
+<li><strong>A parser.</strong> <code>ma.parser.parse_document</code> returns <code>(instructions, remaining)</code>:
+  the extracted instructions in source order and the Markdown that is left once
+  the recognized directive lines are removed. Parsing itself never executes
+  anything and never writes a file.</li>
+<li><strong>A CLI.</strong> <code>ma process FILE</code> and <code>python -m ma.markai_cli</code> expose the same
+  parser from a terminal, including an interactive prompt.</li>
+<li><strong>A Python-Markdown extension.</strong> <code>MarkAIExtension</code> removes instructions during
+  rendering and stores equivalent <code>InstructionNode</code> objects on the Markdown
+  instance so a host application can act on them.</li>
+</ul>
+<p>There is also an independent
+<a href="https://github.com/epsilon-records/markai/tree/main/vscode-extension">VS Code extension</a>
+that contributes a single palette command, <code>MarkAI: Checkpoint</code>.</p>
+<p>The format is defined in two historical specifications,
+<a href="https://github.com/epsilon-records/markai/blob/main/MARKAI_V1.0.md">MARKAI_V1.0.md</a>
+and <a href="https://github.com/epsilon-records/markai/blob/main/MARKAI_V1.1.md">MARKAI_V1.1.md</a>,
+but the code is the contract. <a href="https://github.com/epsilon-records/markai/blob/main/SPEC.md">SPEC.md</a>
+draws the line precisely: the implemented subset includes slash syntax,
+definition precedence, priority ordering, annotation filtering and protection of
+fenced examples. The v1.1 specification's remote API execution, authentication,
+response processing and network middleware are <strong>not</strong> implemented. Neither are
+automatic scheduling, interval checks, lock or security enforcement, an audit
+store or recursive loading. Those sections are design history, not features, and
+we would need separate designs and external services before we could claim them.</p>
+<p>What the executor does ship is deliberately small. Instructions that are marked
+with <code>prio</code> or <code>preempt</code> run first; plugins can hook pre-processing,
+per-instruction execution and post-processing; and exactly one built-in command
+writes state — <code>/sync</code> writes <code>.markai/LAST_SYNC.txt</code> in the working directory.
+Plugins run with the host's privileges, and the parser logs attribute values, so
+we keep secrets out of documents.</p>
+<h2>2. The ecosystem around it</h2>
+<p>MarkAI the format is one thing; the MarkAI repository is also where we keep the
+glue between our agents. The wider native-AI ecosystem currently looks like
+this.</p>
+<ul>
+<li><strong><a href="https://github.com/epsilon-records/epsilonkit">EpsilonKit</a></strong> is our desktop
+  workspace for building software with AI agents: a chat, a Git workspace, a
+  terminal, worktrees, and bots and automations. It was forked from
+  <a href="https://github.com/stablyai/orca">Orca</a>, and it runs a long list of agent
+  CLIs, including <strong>Pi</strong>, with structured chat and background helpers shown as
+  rows. The Pi tools described below are written for exactly this harness.</li>
+<li><strong>Epsilon Code</strong> is our developer CLI and TUI. It and Epsilon CEO live in the
+  <a href="https://github.com/epsilon-records/epsilon">Epsilon monorepo</a>.</li>
+<li><strong>Epsilon CEO</strong> is the control plane — the same monorepo, with the product
+  site in
+  <a href="https://github.com/epsilon-records/epsilon-ceo">epsilon-ceo</a> and described
+  there as "powered by EpsilonKit".</li>
+<li><strong>The budget-aware model router</strong> is
+  <a href="https://github.com/epsilon-records/markai/tree/natehouk/model-router-classical/tools/model_router"><code>tools/model_router</code></a>
+  in the markai repository, built under item 890. It is a classical policy, not
+  a learned one: it scores candidate models, enforces per-task and per-run USD
+  caps, and degrades instead of failing.</li>
+<li><strong><a href="https://github.com/epsilon-records/epsilonkit-id">EpsilonKit ID</a></strong> is the
+  account portal for <code>epsilonkit.id</code>, built with React, Vite and Clerk.</li>
+</ul>
+<p>MarkAI's role in that picture is twofold. It is the readable instruction
+language we want humans to write and agents to read, and the markai repository is
+a shared, config-driven home for tooling that does not belong inside any single
+product.</p>
+<h2>3. How Epsilon actually uses it</h2>
+<h3>3.1 The crawler carries out instructions in our repositories</h3>
+<p><a href="https://github.com/epsilon-records/markai/tree/main/tools/markai_crawler"><code>tools/markai_crawler</code></a>
+is a daily service. It walks a configured list of GitHub repositories, reads the
+default branch with the shared parser, carries out the instructions it is allowed
+to carry out with an AI model, and proposes the result as a pull request. It never
+merges. Until <code>mode = "write"</code> is set it does nothing but read and report.</p>
+<p>The first instruction is a single locked command, and the markai repository
+defines it in
+<a href="https://github.com/epsilon-records/markai/blob/main/MARKAI.md">MARKAI.md</a>:</p>
+<pre><code class="language-text">@ai:def /update_docs locked=&quot;true&quot;
+@ai:end
+@ai: /update_docs paths=&quot;README.md, tools/ma/README.md, vscode-extension/README.md, docs/**/*.md&quot; purpose=&quot;Keep these documents accurate and complete for the code in this repository.&quot;
+</code></pre>
+<p>The crawler's own instruction is deliberately kept outside its edit set, so it
+can never rewrite its own mandate. The security model is unusually strict for a
+bot with write access: instructions come only from the default branch; the model
+has no credentials, shell or network access; repository text is labelled
+untrusted; git objects are read from a bare cache so application code cannot run;
+files with secret-like names or contents are never sent; and every request
+excludes providers that collect data and, by default, providers without zero
+data retention. Locked instructions cannot be edited, and every other command,
+<code>setup</code> and <code>cmd</code> block is reported but not run.</p>
+<p>The crawler is configured for two repositories today — <code>epsilon-records/markai</code>
+and <code>epsilon-records/epsilon-knowledge</code> — and the shipped configuration stays in
+<code>dry-run</code> mode.</p>
+<h3>3.2 The RSI self-improvement inbox</h3>
+<p><a href="https://github.com/epsilon-records/markai/tree/main/tools/rsi"><code>tools/rsi</code></a> is
+the first slice of a recursive-self-improvement inbox, merged in
+<a href="https://github.com/epsilon-records/markai/pull/17">PR #17</a>. It reads real
+failures from GitHub Actions and from Orca, collapses them into one entry per
+recurring signature, scores each entry in the open, routes it to a target and an
+action, and drafts a proposal with evidence, blast radius and rollback. It never
+opens a pull request and never merges.</p>
+<p>Its scoring is deliberately not a black box:</p>
+<pre><code class="language-text">score = frequency × severity × tractability
+</code></pre>
+<p>Every input — the occurrence count, the frequency cap, the severity and
+tractability tables, the category, the formula — is stored beside the score.
+Remediation is delegated behind an interface to item 736 and approval to item
+897, and both are stubbed until those items publish an API. The committed store
+is a real run. The recurring failure it chose was a lint rule in
+<code>epsilon-records/epsilonkit</code>, and the demo explicitly skips the account-billing
+block because that failure is not code-fixable.</p>
+<h3>3.3 Pi bot tools</h3>
+<p><a href="https://github.com/epsilon-records/markai/tree/main/tools/pi-bot-tools"><code>tools/pi-bot-tools</code></a>
+is a set of three extensions for the Pi coding agent, merged in
+<a href="https://github.com/epsilon-records/markai/pull/19">PR #19</a>. They are
+for bots on a non-Claude model:</p>
+<ul>
+<li><code>background</code> starts a long shell command and wakes the idle bot with the
+  result when it ends. It caps concurrency at eight jobs, stops each after twelve
+  hours, keeps bounded output in a private temporary folder, and cleans up when
+  the chat ends.</li>
+<li><code>web_search</code> returns titles, URLs and snippets from Exa's hosted server.</li>
+<li><code>web_read</code> reads one public web page as text, resolving and re-checking every
+  address, refusing loopback and private addresses, and following at most five
+  redirects.</li>
+</ul>
+<p>None of them needs a key, an account or an npm package. The web tools come with
+an honest warning in their README: Exa sees every query and may use its terms to
+improve its service, and page text is not to be trusted — it is wrapped and
+labelled as information, but no wrapper can rule out a misled bot.</p>
+<h3>3.4 A self-starting adversarial code reviewer</h3>
+<p><a href="https://github.com/epsilon-records/markai/tree/main/tools/adversarial_review"><code>tools/adversarial_review</code></a>,
+merged in
+<a href="https://github.com/epsilon-records/markai/pull/21">PR #21</a>, is a fresh Claude
+Code session that did not write a change and tries to break it. A second fresh
+session then tries to disprove each finding, and only what survives is reported.
+<code>auto_review.py</code> can review waiting pull requests in private repositories one per
+run and post one comment for each. It never approves, blocks, labels or merges,
+and nothing in the repository starts it by itself.</p>
+<p>The reviewer is a hermit: it gets a temporary copy of the files and the diff,
+with no history, remote or symbolic link, and only <code>Read</code>, <code>Grep</code> and <code>Glob</code>
+tools confined to that copy. It caps itself at three million tokens per review and
+thirty minutes per session, and it refuses to start under memory pressure. The
+README is candid that this is a folder limit enforced by Claude Code, not an
+operating-system sandbox, and that an empty review is not proof of safety.</p>
+<h3>3.5 A classical, explainable model auto-router</h3>
+<p><a href="https://github.com/epsilon-records/markai/tree/natehouk/model-router-classical/tools/model_router"><code>tools/model_router</code></a>,
+built under item 890 and open in
+<a href="https://github.com/epsilon-records/markai/pull/23">PR #23</a>, selects a model and
+an effort for one Orca task and enforces a per-task and per-run USD cap. It never
+launches a worker and never merges; a decision carries the launch options that
+<code>orca orchestration worker-start --agent --model --effort</code> takes.</p>
+<p>The policy is written down and stored, not learned:</p>
+<pre><code class="language-text">score = quality_weight × quality_norm
+      + latency_weight × latency_norm
+      − cost_weight × cost_norm
+      + task_type_bonus
+</code></pre>
+<p>Candidates are filtered by required quality class, accepted latency class,
+provider quota state and then the budget. Filters only remove candidates; the
+score orders what remains. Ties break by lower estimated cost, then by model
+name, so the same input always yields the same decision. The full candidate
+table, with each score component and every exclusion reason, is stored beside
+the decision. The budget ledger is a narrow interface — <code>get_balance</code>,
+<code>get_usage</code>, <code>check_cap</code>, <code>get_quota</code> — backed by item 741 and item 742, and it
+ships as a stub until those publish an API. No secret is read into a record.</p>
+<h2>4. Two end-to-end examples</h2>
+<h3>4.1 An instruction in a repository</h3>
+<p>The instruction in section 3.1 is live in <code>epsilon-records/markai</code>. When the
+crawler reads that repository, the parser returns exactly one instruction:
+<code>/update_docs</code>, with <code>locked="true"</code>. The crawler checks it against the
+repository's <code>doc_globs</code> and the instruction's <code>paths</code>, plans edits to the three
+READMEs the instruction names, and — in <code>write</code> mode — would push one crawler
+branch and open one pull request for review. Because <code>/update_docs</code> is locked,
+the crawler refuses any edit that changes its own definition or call.</p>
+<p>We verified the plan against the commit that introduced the instruction
+(<a href="https://github.com/epsilon-records/markai/pull/13">PR #13</a>): a local dry run
+planned one instruction with action <code>run</code> at <code>MARKAI.md:8</code>, targeting
+<code>README.md</code>, <code>tools/ma/README.md</code> and <code>vscode-extension/README.md</code>, and
+<code>MARKAI.md</code> was not a target. A second repository, <code>epsilon-records/epsilon-knowledge</code>,
+has the same locked instruction in its own <code>MARKAI.md</code>
+(<a href="https://github.com/epsilon-records/epsilon-knowledge/pull/311">PR #311</a>).
+Because the shipped configuration is still <code>dry-run</code>, <strong>no crawler-opened pull
+request has landed yet</strong>; that is the honest state of this example.</p>
+<p>A concrete, agent-authored change in the same repository is the RSI slice. The
+commit that added <code>tools/rsi</code>
+(<code>da63140</code>, "Add the first slice of the RSI self-improvement inbox", authored by
+<code>rsi-worker</code>) became <a href="https://github.com/epsilon-records/markai/pull/17">PR #17</a>
+and was merged. The agent both wrote the tooling and produced the committed
+audit store that the tool ships with.</p>
+<h3>4.2 The router's fallback decision</h3>
+<p>Running <code>python -m model_router demo</code> holds one task constant — a small code
+change, 0.5 million tokens, standard quality, $2.00 per-task cap and $8.00
+per-run cap — and changes only the ledger. The committed run in
+<code>tools/model_router/data/decisions.jsonl</code> records both outcomes:</p>
+<ul>
+<li><strong>Under budget.</strong> A healthy balance of $25.00 and an available OpenRouter
+  quota select <code>codex-sol</code> at medium effort for an estimated $2.00. It is the
+  best policy score within budget, the launch options are
+  <code>{agent: codex, model: gpt-6.2-sol, effort: medium}</code>, and the reason is stored
+  in the record.</li>
+<li><strong>Nearly exhausted.</strong> The balance is $0.45, the run has spent $7.50, and the
+  OpenRouter quota is exhausted. The router tries and records every step:
+  <code>codex-sol</code> at medium and then low effort, then <code>claude-sonnet</code> at medium and
+  then low effort, each rejected with <code>balance $0.4500 below cost</code>. It finally
+  selects <code>claude-haiku</code> at low effort for an estimated $0.24, with the reason
+  that the preferred model did not fit and the quota was exhausted. The task
+  still runs. A task is never failed on budget; if nothing fits at all, the
+  router records a <code>deferred</code> decision with the caps, the balance and the reason.</li>
+</ul>
+<p>This is the whole point of the router in one record: the fallback is a visible,
+ordered ladder with a written reason at every rung, not a silent downgrade.</p>
+<h2>5. What works, what is rough, and where we are going</h2>
+<p><strong>What works.</strong> The parser is small, tested and honest about its limits; it
+extracts instructions without executing them. The crawler's security model is
+thought through, and its defaults are read-only. The RSI inbox stores every
+score input, so its ranking can be audited. The router is classical and
+transparent by construction. The Pi bot tools are dependency-free and tested
+against a real Pi in RPC mode, and the adversarial reviewer separates finding
+from disproof and can start on its own.</p>
+<p><strong>What is still rough.</strong> The crawler has never run a write mode in production;
+its only path from instruction to merged change is still a human reviewing a
+pull request. The RSI inbox routes to stubbed adapters: item 736 has no
+remediation interface and item 897 has no approval interface, so the inbox can
+propose but not fix. The router's ledger is stubbed for the same reason — items
+741 and 742 are not published — and its pull request is open, not merged. The
+adversarial reviewer depends on a Claude plan and is confined by Claude Code's
+folder limit, not by the operating system. <code>web_search</code> sends every query to
+Exa, which is a real privacy cost, not a footnote. And several MarkAI v1.1
+features — remote execution, authentication, middleware — are specification
+text only.</p>
+<p><strong>The direction.</strong> We are dogfooding our own agent tooling: the tooling in this
+repository is meant to be used by the agents in EpsilonKit and Epsilon Code, and
+the friction we find is the backlog. Two tracked threads point the way. Item 955,
+<em>Catch EpsilonKit up with the official Orca, then sync weekly</em>, is about keeping
+our harness in step with upstream with a non-AI weekly sync script that opens a
+pull request and never merges — trust in automation, with a human in the loop.
+Item 890 is the router, and its open pull request is the next slice to land. The rule we are trying to hold to is the one the corpus already
+demonstrates: make the instruction readable, make the execution reviewable, and
+never let the automation merge itself.</p>
+<h2>6. Links and key files</h2>
+<ul>
+<li>Repository: <a href="https://github.com/epsilon-records/markai">epsilon-records/markai</a></li>
+<li>Parser, CLI and Markdown extension: <a href="https://github.com/epsilon-records/markai/tree/main/tools/ma"><code>tools/ma</code></a></li>
+<li>Implemented behavior: <a href="https://github.com/epsilon-records/markai/blob/main/SPEC.md"><code>SPEC.md</code></a></li>
+<li>v1.0 and v1.1 specifications: <a href="https://github.com/epsilon-records/markai/blob/main/MARKAI_V1.0.md"><code>MARKAI_V1.0.md</code></a>, <a href="https://github.com/epsilon-records/markai/blob/main/MARKAI_V1.1.md"><code>MARKAI_V1.1.md</code></a></li>
+<li>The crawler's own instruction: <a href="https://github.com/epsilon-records/markai/blob/main/MARKAI.md"><code>MARKAI.md</code></a></li>
+<li>Daily crawler: <a href="https://github.com/epsilon-records/markai/tree/main/tools/markai_crawler"><code>tools/markai_crawler</code></a></li>
+<li>RSI self-improvement inbox: <a href="https://github.com/epsilon-records/markai/tree/main/tools/rsi"><code>tools/rsi</code></a></li>
+<li>Pi bot tools: <a href="https://github.com/epsilon-records/markai/tree/main/tools/pi-bot-tools"><code>tools/pi-bot-tools</code></a></li>
+<li>Adversarial code review: <a href="https://github.com/epsilon-records/markai/tree/main/tools/adversarial_review"><code>tools/adversarial_review</code></a></li>
+<li>Budget-aware model router: <a href="https://github.com/epsilon-records/markai/tree/natehouk/model-router-classical/tools/model_router"><code>tools/model_router</code></a> (PR <a href="https://github.com/epsilon-records/markai/pull/23">#23</a>)</li>
+<li>EpsilonKit: <a href="https://github.com/epsilon-records/epsilonkit">epsilon-records/epsilonkit</a></li>
+<li>Epsilon Code and Epsilon CEO: <a href="https://github.com/epsilon-records/epsilon">epsilon-records/epsilon</a></li>
+<li>EpsilonKit ID: <a href="https://github.com/epsilon-records/epsilonkit-id">epsilon-records/epsilonkit-id</a></li>
+</ul>
+<hr />
+<p><em>This paper is a working document. Statuses are as of 25 December 2026; the
+repository is the source of truth.</em></p>
+      <hr />
+      <p>
+        This page is generated from
+        <a href="/paper/native-ai-ecosystem.md">native-ai-ecosystem.md</a> with
+        <code>python3 tools/site_paper.py</code>. The
+        <a href="https://github.com/epsilon-records/markai">markai repository</a> is the source of truth.
+      </p>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="/"
+        ><img src="/mark.svg" alt="" width="28" height="28" />MarkAI</a
+      ><a
+        href="https://github.com/epsilon-records/markai/blob/main/LICENSE"
+        hreflang="en"
+        >MIT License ↗</a
+      ><a
+        href="https://epsilon.fail"
+        target="_blank"
+        rel="noopener"
+        aria-label="System status (opens in new tab)"
+        >System status</a
+      ><a href="https://madebyepsilon.com/">Made with ❤️ by Epsilon</a>
+    </footer>
+  </body>
+</html>

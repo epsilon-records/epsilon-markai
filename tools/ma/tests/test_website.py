@@ -42,6 +42,18 @@ def test_pages_match_generator():
         assert (SITE / name).read_text(encoding="utf-8") == text, "Run python tools/site_pages.py"
 
 
+def test_paper_matches_generator():
+    generator = runpy.run_path(str(ROOT / "tools/site_paper.py"))
+    published = (SITE / "paper" / "index.html").read_text(encoding="utf-8")
+    assert published == generator["render"](), "Run python3 tools/site_paper.py"
+
+
+def test_paper_source_published():
+    assert (SITE / "paper" / "native-ai-ecosystem.md").is_file()
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    assert 'href="/paper/"' in html
+
+
 def test_catalogs():
     english = messages("en")
     templates = "".join(
