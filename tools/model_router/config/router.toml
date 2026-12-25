@@ -1,0 +1,229 @@
+# Model router. Every setting has a default in model_router/config.py; this file
+# is the reference and the one the CLI loads when --config is omitted.
+#
+# No secret belongs here. A quota source names the environment variable that
+# holds the OpenRouter key or the published balance; the router never reads the
+# value into a record, a log or a report.
+
+[store]
+# Append-only JSONL decisions and the metrics report. Relative to this file.
+directory = "../data"
+
+[budget]
+# Default caps. A decision may override both on the command line.
+per_task_cap_usd = 2.0
+per_run_cap_usd = 8.0
+
+[budget.effort_multiplier]
+# Estimated cost is cost_per_unit_usd * estimated_units * this multiplier.
+# Lowering the effort is the smallest, cheapest fallback.
+low = 0.6
+medium = 1.0
+high = 1.5
+max = 2.0
+
+[policy]
+# A transparent weighted score over normalized candidate properties:
+#   score = quality_weight*quality_norm + latency_weight*latency_norm
+#           - cost_weight*cost_norm + task_type_bonus
+# All inputs are stored beside every decision. Nothing is a black box.
+quality_weight = 1.0
+latency_weight = 0.4
+cost_weight = 0.8
+
+[policy.quality_rank]
+frontier = 4
+strong = 3
+standard = 2
+economy = 1
+
+[policy.latency_rank]
+fast = 3
+balanced = 2
+slow = 1
+
+# Per-task-type preference bonus, added after normalization. A code task trusts
+# the coding agents a little more than a general chat model.
+[policy.task_type.code]
+claude = 0.10
+codex = 0.15
+
+[policy.task_type.review]
+claude = 0.10
+codex = 0.10
+
+[policy.task_type.research]
+gemini = 0.10
+
+[policy.task_type.classify]
+deepseek = 0.10
+local = 0.15
+
+[policy.task_type.summarize]
+deepseek = 0.10
+
+[launch]
+# The Orca agent ids and reasoning efforts the router may emit. A launch option
+# that is not here fails config validation, so the router cannot hand Orca an
+# option it does not take.
+agents = ["claude", "codex", "pi"]
+efforts = ["low", "medium", "high", "max"]
+
+# One entry per candidate model. `quota_source` names where exhaustion is
+# published; the ledger's get_quota reads it. `cost_per_unit_usd` is USD per
+# million tokens (a unit), blended input and output.
+[[models]]
+name = "claude-opus"
+provider = "claude"
+agent = "claude"
+model = "claude-opus-5-6"
+cost_per_unit_usd = 15.0
+latency_class = "slow"
+quality_class = "frontier"
+effort = "high"
+efforts = ["low", "medium", "high", "max"]
+quota_source = "anthropic"
+notes = "Frontier Claude for the hardest tasks."
+
+[[models]]
+name = "claude-sonnet"
+provider = "claude"
+agent = "claude"
+model = "claude-sonnet-5-6"
+cost_per_unit_usd = 3.0
+latency_class = "balanced"
+quality_class = "strong"
+effort = "medium"
+efforts = ["low", "medium", "high", "max"]
+quota_source = "anthropic"
+notes = "Balanced Claude for everyday coding."
+
+[[models]]
+name = "claude-haiku"
+provider = "claude"
+agent = "claude"
+model = "claude-haiku-5-5"
+cost_per_unit_usd = 0.8
+latency_class = "fast"
+quality_class = "standard"
+effort = "low"
+efforts = ["low", "medium", "high"]
+quota_source = "anthropic"
+notes = "Fast, cheap Claude fallback."
+
+[[models]]
+name = "codex-astra"
+provider = "codex"
+agent = "codex"
+model = "gpt-6.3-astra"
+cost_per_unit_usd = 10.0
+latency_class = "slow"
+quality_class = "frontier"
+effort = "high"
+efforts = ["low", "medium", "high", "max"]
+quota_source = "openai"
+notes = "Frontier Codex for the hardest tasks."
+
+[[models]]
+name = "codex-sol"
+provider = "codex"
+agent = "codex"
+model = "gpt-6.2-sol"
+cost_per_unit_usd = 4.0
+latency_class = "balanced"
+quality_class = "strong"
+effort = "medium"
+efforts = ["low", "medium", "high", "max"]
+quota_source = "openai"
+notes = "Balanced Codex for agentic coding."
+
+[[models]]
+name = "gemini-pro"
+provider = "gemini"
+agent = "pi"
+model = "openrouter/google/gemini-3.1-pro-preview"
+cost_per_unit_usd = 2.0
+latency_class = "balanced"
+quality_class = "strong"
+effort = "medium"
+efforts = ["low", "medium", "high"]
+quota_source = "openrouter"
+notes = "Gemini Pro through the Pi agent."
+
+[[models]]
+name = "gemini-flash"
+provider = "gemini"
+agent = "pi"
+model = "openrouter/google/gemini-3.5-flash"
+cost_per_unit_usd = 0.3
+latency_class = "fast"
+quality_class = "standard"
+effort = "low"
+efforts = ["low", "medium", "high"]
+quota_source = "openrouter"
+notes = "Cheap Gemini fallback."
+
+[[models]]
+name = "deepseek-pro"
+provider = "deepseek"
+agent = "pi"
+model = "openrouter/deepseek/deepseek-v4-pro"
+cost_per_unit_usd = 1.0
+latency_class = "balanced"
+quality_class = "strong"
+# The Pi agent lists this model's reasoning efforts as off/high/xhigh only, so
+# the router never emits an effort Orca would reject.
+effort = "high"
+efforts = ["high"]
+quota_source = "openrouter"
+notes = "DeepSeek Pro through the Pi agent."
+
+[[models]]
+name = "deepseek-flash"
+provider = "deepseek"
+agent = "pi"
+model = "openrouter/deepseek/deepseek-v4.1-flash"
+cost_per_unit_usd = 0.15
+latency_class = "fast"
+quality_class = "standard"
+effort = "low"
+efforts = ["low", "high"]
+quota_source = "openrouter"
+notes = "Very cheap DeepSeek fallback."
+
+[[models]]
+name = "local-qwen"
+provider = "local"
+agent = "pi"
+model = "local/qwen3-coder-30b"
+cost_per_unit_usd = 0.0
+latency_class = "fast"
+quality_class = "economy"
+effort = "low"
+efforts = ["low", "medium"]
+quota_source = "local"
+notes = "A locally served model. Unmetered in USD; the final fallback."
+
+# Where exhaustion is published. No value lives here, only the name of the
+# environment variable or secret that carries it.
+[[quota_sources]]
+name = "openrouter"
+key_env = "OPENROUTER_API_KEY"
+# A published truthy flag that says the OpenRouter quota is spent, or a
+# published USD balance at or below floor_usd. The ledger's get_quota reads
+# both, so fallback fires before OpenRouter refuses a task.
+exhausted_env = "OPENROUTER_QUOTA_EXHAUSTED"
+balance_env = "OPENROUTER_BALANCE_USD"
+floor_usd = 0.5
+
+[[quota_sources]]
+name = "anthropic"
+key_env = "ANTHROPIC_API_KEY"
+
+[[quota_sources]]
+name = "openai"
+key_env = "OPENAI_API_KEY"
+
+[[quota_sources]]
+name = "local"
+notes = "Locally served, unmetered. Never exhausts in USD."
