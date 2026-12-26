@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """End-to-end runs against local Git repositories, a fake GitHub and a fake runner."""
 
 import json

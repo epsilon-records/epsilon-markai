@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2025-2026 Epsilon Records
 // Pi extension: the web_search tool. See README.md.
 import { backend } from "./lib/search.mjs";
 import { untrusted } from "./lib/untrusted.mjs";

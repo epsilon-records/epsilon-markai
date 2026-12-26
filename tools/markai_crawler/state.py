@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """Private on-disk state, the run lock and storage limits."""
 
 import fcntl

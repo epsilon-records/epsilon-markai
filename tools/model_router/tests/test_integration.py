@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """The whole loop on a synthetic ledger: decide, store, then report.
 
 No network, no credentials and no real ledger. The first scenario has headroom;

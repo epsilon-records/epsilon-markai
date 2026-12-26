@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """The one narrow budget interface, and the ledgers that implement it.
 
 Items 741 (unified USD balance) and 742 (USD spending dashboard) own the

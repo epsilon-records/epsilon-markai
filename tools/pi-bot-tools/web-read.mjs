@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2025-2026 Epsilon Records
 // Pi extension: the web_read tool. See README.md.
 import { fetchPage } from "./lib/fetch-page.mjs";
 import { htmlToText } from "./lib/html-text.mjs";

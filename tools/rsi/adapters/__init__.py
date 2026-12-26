@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """Ingest adapters. Each emits normalized events and reads only."""
 
 from rsi.adapters.base import Adapter, CommandError, CommandRunner, SubprocessRunner

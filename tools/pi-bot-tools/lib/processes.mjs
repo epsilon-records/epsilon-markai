@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2025-2026 Epsilon Records
 // Find and stop a job's processes, also those that left its process group.
 import { spawn } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """GitHub access through the gh command. Only publish.py calls the write methods."""
 
 import json

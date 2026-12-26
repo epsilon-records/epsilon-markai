@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """Map a scored entry to a target repository, an owner and an action.
 
 Routing is a short, ordered list of rules in the config. The first rule that

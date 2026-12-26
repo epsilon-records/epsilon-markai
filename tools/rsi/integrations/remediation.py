@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """The remediation handoff, owned by item 736.
 
 ``tools/rsi`` never drafts or opens a pull request itself. It builds a

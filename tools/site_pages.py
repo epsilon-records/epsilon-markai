@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """Regenerate the static pages and sitemap from tools/site/ with the standard library."""
 
 import json

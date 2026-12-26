@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2025-2026 Epsilon Records
 // Run the real Pi in RPC mode, as Orca does, against a scripted model on this machine.
 // It uses a temporary folder for Pi's settings, so no sign-in or key is involved.
 import { spawn } from "node:child_process";

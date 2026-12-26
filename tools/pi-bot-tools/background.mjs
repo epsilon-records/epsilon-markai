@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2025-2026 Epsilon Records
 // Pi extension: the background tool. See README.md.
 import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 # Audit website/ and exit non-zero unless every page passes. Netlify runs this as its build
 # command, so a non-zero exit stops the publish. Exit 1: low score. Exit 2: the audit broke.
 set -uo pipefail

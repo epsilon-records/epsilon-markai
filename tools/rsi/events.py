@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """Normalized events and the signature that collapses them.
 
 Every adapter emits :class:`Event` objects with the same fields. A signature is

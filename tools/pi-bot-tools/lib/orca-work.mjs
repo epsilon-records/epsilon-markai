@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2025-2026 Epsilon Records
 // Tell Orca that jobs are running, so that it does not stop an idle chat that waits for
 // one. Orca reads two signals: a status line that lists the commands, and a shared
 // registry that it asks before it stops the chat. Without Orca, neither does anything.

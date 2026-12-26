@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2025-2026 Epsilon Records
 // A job's output: all of it in a log of limited size, and the end in memory.
 import { Buffer } from "node:buffer";
 import { closeSync, openSync, renameSync, writeSync } from "node:fs";

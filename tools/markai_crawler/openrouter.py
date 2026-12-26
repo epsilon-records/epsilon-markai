@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """Runner for the OpenRouter chat completions API, using only the standard library.
 
 Written against the documentation of December 2026:

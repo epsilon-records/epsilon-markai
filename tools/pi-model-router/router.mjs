@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2025-2026 Epsilon Records
 // The decisions, without Pi. index.mjs connects them to Pi's virtual model API.
 import {
   EVERYDAY,
