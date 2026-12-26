@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """Owner metrics: a cost and quality summary per run and per task.
 
 The summary is intentionally small and readable, and it is appended to the same

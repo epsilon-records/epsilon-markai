@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """The human approval gate, owned by item 897.
 
 No change is proposed to a human, and nothing is handed to remediation, until a

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """Draft the smallest proposal that carries its own evidence.
 
 A proposal is plain data: a title, a "done means", and a description with the

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """Orca agent failures and escalations, read through the Orca CLI.
 
 The command is configurable because Orca's surface moves: the shipped default

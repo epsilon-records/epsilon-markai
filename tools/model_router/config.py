@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """Load and validate the model router configuration.
 
 The file is TOML. Unknown keys are errors, so a typo cannot silently drop a

@@ -4,7 +4,7 @@ version = "1.0.0-alpha.1"
 description = "A modular implementation demonstrating best practices for building CLI tools with MarkAI."
 authors = ["Nathaniel Houk <nate@audiokit.ai>"]
 readme = "README.md"
-license = "MIT"
+license = "AGPL-3.0-or-later"
 
 # The reference implementation and the scheduled repository crawler.
 packages = [

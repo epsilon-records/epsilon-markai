@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """Handoffs to the systems that own remediation and approval.
 
 ``tools/rsi`` owns ingestion, normalization, dedupe, scoring and routing. It

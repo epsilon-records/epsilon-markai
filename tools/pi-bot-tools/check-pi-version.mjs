@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2025-2026 Epsilon Records
 // Test these extensions against one exact version of Pi, in a temporary folder:
 //
 //   node tools/pi-bot-tools/check-pi-version.mjs            the recorded version

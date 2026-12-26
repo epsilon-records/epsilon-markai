@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """The CLI on a temporary store: no network, no credentials and no real ledger."""
 
 import json

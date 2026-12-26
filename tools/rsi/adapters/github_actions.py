@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """GitHub Actions failures, read through the ``gh`` command.
 
 One event is emitted per failed job of a failed run. The signature keeps the

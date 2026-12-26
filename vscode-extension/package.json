@@ -4,6 +4,7 @@
   "description": "VSCode extension to run the custom checkpoint command for MarkAI integration in Cursor.",
   "version": "1.0.0",
   "publisher": "natehouk",
+  "license": "AGPL-3.0-or-later",
   "engines": {
     "vscode": "^1.60.0"
   },

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2025-2026 Epsilon Records
 // Mark text from the web as data, so that a page cannot pose as the user.
 import { randomBytes } from "node:crypto";
 

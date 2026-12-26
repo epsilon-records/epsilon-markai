@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """The pipeline: ingest -> dedupe -> score -> route -> propose -> handoff.
 
 The functions are small and side-effect-free where they can be, so the CLI and

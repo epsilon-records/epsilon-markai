@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2025-2026 Epsilon Records
 // What the router decides by. Edit this file to adjust it, then run the tests.
 
 /** Smallest first. Moving up means moving right. */

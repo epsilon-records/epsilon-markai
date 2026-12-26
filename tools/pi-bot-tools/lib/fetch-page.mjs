@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2025-2026 Epsilon Records
 // Read one public page over HTTP(S), with address, redirect, size and time limits.
 import { Buffer } from "node:buffer";
 import { lookup as dnsLookup } from "node:dns";

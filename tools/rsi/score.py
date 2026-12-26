@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """A transparent score: frequency x severity x tractability.
 
 Nothing here is a model. Every input is read from the config or derived by a

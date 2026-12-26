@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2025-2026 Epsilon Records
 // Which IP addresses the page reader may connect to: public ones only.
 import { BlockList, isIP } from "node:net";
 import { networkInterfaces } from "node:os";

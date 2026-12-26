@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """A private bare cache of one repository. Nothing is ever checked out.
 
 Working only with git objects means hooks, filters, attributes, submodules and

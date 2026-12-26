@@ -131,7 +131,11 @@ Let's collaborate to push the boundaries of automated documentation and AI-drive
 
 ## License
 
-This project is licensed under the [MIT License](./LICENSE).
+Copyright (C) 2025-2026 Epsilon Records.
+
+MarkAI is free software, licensed under the [GNU Affero General Public License, version 3 or later](./LICENSE) (`AGPL-3.0-or-later`). If you run a changed version as a network service, you must offer its users the source of your version.
+
+Copies released before 26 December 2026 were published under the MIT License and keep those terms.
 
 ---
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2025-2026 Epsilon Records
 // Pi extension: the virtual model claude-router/auto. See README.md.
 import { appendFileSync } from "node:fs";
 import process from "node:process";

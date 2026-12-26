@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """The append-only on-disk store.
 
 Everything the inbox knows is a line of JSON in one of three logs. Nothing is

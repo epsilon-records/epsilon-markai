@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026 Epsilon Records
 """The owner metrics summary: cost and quality per run and per task."""
 
 from model_router.budget import SyntheticLedger
